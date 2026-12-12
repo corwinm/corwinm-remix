@@ -2,12 +2,6 @@ allowBuilds:
   esbuild: true
 
 overrides:
-  "@vercel/node>@vercel/nft": "1.11.20"
-  "@vercel/node>path-to-regexp": "6.3.0"
-  "@vercel/node>undici": "6.29.1"
-  "@vercel/python-analysis>js-yaml": "4.3.2"
-  "@vercel/python-analysis>minimatch": "10.2.5"
-  "@vercel/python-analysis>smol-toml": "1.9.0"
   "@vercel/static-config>ajv": "8.18.0"
   "oxfmt>tinypool": "2.1.2"
   "remark-mdx-frontmatter>toml": "5.0.1"
