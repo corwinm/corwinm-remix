@@ -4,4 +4,3 @@ allowBuilds:
 overrides:
   "@vercel/static-config>ajv": "8.18.0"
   "oxfmt>tinypool": "2.1.2"
-  "remark-mdx-frontmatter>toml": "5.0.1"
