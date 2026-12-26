@@ -9,15 +9,10 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
-  useLoaderData,
 } from "react-router";
 import styles from "./app.css?url";
 import AppLayout from "./components/layout";
 import { buildMeta } from "./lib/seo";
-
-function safeSerialize(data: unknown) {
-  return JSON.stringify(data).replace(/</g, "\\u003c");
-}
 
 export const links: LinksFunction = () => [
   { rel: "stylesheet", href: styles },
@@ -30,31 +25,13 @@ export const meta: MetaFunction<typeof loader> = ({ loaderData }) => [
   ...buildMeta({ origin: loaderData?.origin }),
 ];
 
-function getEnv() {
-  return {
-    VERCEL_ANALYTICS_ID: process.env.VERCEL_ANALYTICS_ID,
-    ENV: process.env.NODE_ENV,
-  };
-}
-
-type ENV = ReturnType<typeof getEnv>;
-
-declare global {
-  var ENV: ENV;
-  interface Window {
-    ENV: ENV;
-  }
-}
-
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   return {
     origin: new URL(request.url).origin,
-    ENV: getEnv(),
   };
 };
 
 export function Layout({ children }: { children: React.ReactNode }) {
-  const data = useLoaderData<typeof loader>();
   return (
     <html lang="en" className="scroll-smooth">
       <head>
@@ -67,16 +44,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <body className="dark:bg-stone-800 dark:text-white font-sans">
         <AppLayout>{children}</AppLayout>
         <ScrollRestoration />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `window.ENV = ${safeSerialize(data.ENV)}`,
-          }}
-        />
         <Scripts />
         <SpeedInsights />
         <Analytics
-          mode={data.ENV.ENV === "production" ? "production" : "development"}
-          debug={data.ENV.ENV === "development"}
+          mode={import.meta.env.PROD ? "production" : "development"}
+          debug={import.meta.env.DEV}
         />
       </body>
     </html>

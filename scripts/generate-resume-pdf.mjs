@@ -38,17 +38,24 @@ function run(command, commandArgs, options = {}) {
     child.on("error", reject);
     child.on("exit", (code) => {
       if (code === 0) resolveRun();
-      else reject(new Error(`${command} ${commandArgs.join(" ")} exited with ${code}`));
+      else
+        reject(
+          new Error(`${command} ${commandArgs.join(" ")} exited with ${code}`),
+        );
     });
   });
 }
 
 function getServerEntry() {
   const serverRoot = resolve(projectRoot, "build/server");
-  const serverDir = readdirSync(serverRoot).find((entry) => existsSync(resolve(serverRoot, entry, "index.js")));
+  const serverDir = readdirSync(serverRoot).find((entry) =>
+    existsSync(resolve(serverRoot, entry, "index.js")),
+  );
 
   if (!serverDir) {
-    throw new Error("Could not find React Router server build. Run `pnpm build` first.");
+    throw new Error(
+      "Could not find React Router server build. Run `pnpm build` first.",
+    );
   }
 
   return resolve(serverRoot, serverDir, "index.js");
@@ -85,7 +92,9 @@ async function waitForHttp(url, label) {
 async function fetchJson(url, options) {
   const response = await fetch(url, options);
   if (!response.ok) {
-    throw new Error(`${response.status} ${response.statusText}: ${await response.text()}`);
+    throw new Error(
+      `${response.status} ${response.statusText}: ${await response.text()}`,
+    );
   }
   return response.json();
 }
@@ -107,7 +116,9 @@ function detectChromePath() {
 
   const chromePath = candidates.find((candidate) => existsSync(candidate));
   if (!chromePath) {
-    throw new Error("Could not find Chrome/Chromium. Set CHROME_PATH to the browser executable.");
+    throw new Error(
+      "Could not find Chrome/Chromium. Set CHROME_PATH to the browser executable.",
+    );
   }
   return chromePath;
 }
@@ -143,7 +154,9 @@ function connectToWebSocket(wsUrl) {
 
       pending.delete(message.id);
       if (message.error) {
-        callbacks.rejectSend(new Error(`${callbacks.method}: ${JSON.stringify(message.error)}`));
+        callbacks.rejectSend(
+          new Error(`${callbacks.method}: ${JSON.stringify(message.error)}`),
+        );
       } else {
         callbacks.resolveSend(message.result);
       }
@@ -165,7 +178,9 @@ async function waitForChrome(port) {
 
 function getPdfPageCount(pdfBuffer) {
   const text = pdfBuffer.toString("latin1");
-  const counts = [...text.matchAll(/\/Count\s+(\d+)/g)].map((match) => Number(match[1]));
+  const counts = [...text.matchAll(/\/Count\s+(\d+)/g)].map((match) =>
+    Number(match[1]),
+  );
   return counts.length ? Math.max(...counts) : null;
 }
 
@@ -212,7 +227,10 @@ async function main() {
     );
 
     await waitForChrome(chromePort);
-    const tab = await fetchJson(`http://127.0.0.1:${chromePort}/json/new?about:blank`, { method: "PUT" });
+    const tab = await fetchJson(
+      `http://127.0.0.1:${chromePort}/json/new?about:blank`,
+      { method: "PUT" },
+    );
     const client = await connectToWebSocket(tab.webSocketDebuggerUrl);
 
     log("Rendering print CSS and waiting for fonts...");
@@ -224,7 +242,8 @@ async function main() {
     await client.send("Page.navigate", { url: appUrl });
     await sleep(1_000);
     await client.send("Runtime.evaluate", {
-      expression: "document.fonts && document.fonts.ready ? document.fonts.ready.then(() => true) : true",
+      expression:
+        "document.fonts && document.fonts.ready ? document.fonts.ready.then(() => true) : true",
       awaitPromise: true,
     });
 
@@ -242,7 +261,9 @@ async function main() {
 
     const pageCount = getPdfPageCount(pdfBuffer);
     if (pageCount !== 1) {
-      throw new Error(`Expected a one-page resume PDF, but generated ${pageCount ?? "an unknown number of"} pages.`);
+      throw new Error(
+        `Expected a one-page resume PDF, but generated ${pageCount ?? "an unknown number of"} pages.`,
+      );
     }
 
     log("Done. Generated a one-page PDF in the repo.");
