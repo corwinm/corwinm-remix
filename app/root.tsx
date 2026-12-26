@@ -4,6 +4,9 @@ import {
   type MetaFunction,
   type LoaderFunctionArgs,
   type LinksFunction,
+  isRouteErrorResponse,
+  Link,
+  useRouteError,
   Links,
   Meta,
   Outlet,
@@ -21,9 +24,10 @@ export const links: LinksFunction = () => [
   { rel: "manifest", href: "/site.webmanifest" },
 ];
 
-export const meta: MetaFunction<typeof loader> = ({ loaderData }) => [
-  ...buildMeta({ origin: loaderData?.origin }),
-];
+export const meta: MetaFunction<typeof loader> = ({ loaderData, error }) =>
+  error
+    ? [{ title: errorTitle(error) }, { name: "robots", content: "noindex" }]
+    : [...buildMeta({ origin: loaderData?.origin })];
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   return {
@@ -41,7 +45,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Meta />
         <Links />
       </head>
-      <body className="dark:bg-stone-800 dark:text-white font-sans">
+      <body
+        ref={(body) => {
+          body?.setAttribute("data-hydrated", "");
+        }}
+        className="dark:bg-stone-800 dark:text-white font-sans"
+      >
         <AppLayout>{children}</AppLayout>
         <ScrollRestoration />
         <Scripts />
@@ -57,4 +66,31 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   return <Outlet />;
+}
+
+function errorTitle(error: unknown) {
+  return isRouteErrorResponse(error) && error.status === 404
+    ? "Page not found"
+    : "Something went wrong";
+}
+
+export function ErrorBoundary() {
+  const error = useRouteError();
+  const status = isRouteErrorResponse(error) ? error.status : 500;
+  return (
+    <section className="mx-auto max-w-lg py-20 text-center">
+      <p className="font-mono text-indigo-600 dark:text-indigo-300">
+        Error {status}
+      </p>
+      <h1 className="mt-3 text-4xl font-bold">{errorTitle(error)}</h1>
+      <p className="my-6">
+        {status === 404
+          ? "This page may have moved or the link may be incorrect."
+          : "We couldn’t load this page. Please try again later."}
+      </p>
+      <Link className="font-semibold underline underline-offset-4" to="/">
+        Back to home
+      </Link>
+    </section>
+  );
 }

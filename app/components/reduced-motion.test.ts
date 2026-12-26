@@ -5,6 +5,7 @@ const readComponent = (fileName: string) =>
   readFileSync(new URL(`./${fileName}`, import.meta.url), "utf8");
 
 const componentSources = [
+  "../routes/wishlist.tsx",
   "hero.tsx",
   "profile-image.tsx",
   "profile-section.tsx",
@@ -17,7 +18,7 @@ const componentSources = [
 
 const appStyles = readFileSync(new URL("../app.css", import.meta.url), "utf8");
 
-describe("homepage reduced-motion support", () => {
+describe("reduced-motion support", () => {
   it.each(componentSources)(
     "$fileName reads the visitor's reduced-motion preference",
     ({ source }) => {
@@ -27,6 +28,18 @@ describe("homepage reduced-motion support", () => {
       );
     },
   );
+
+  it("reveals entrance content without scripting or hydration", () => {
+    expect(appStyles).toMatch(
+      /@media \(scripting: none\)[^{]*\{\s*\[data-motion-entrance\]\s*\{\s*opacity: 1 !important;/,
+    );
+    expect(appStyles).toContain(
+      "body:not([data-hydrated]) [data-motion-entrance]",
+    );
+    expect(readComponent("../routes/wishlist.tsx")).toContain(
+      'data-motion-entrance=""',
+    );
+  });
 
   it("keeps entrance markup SSR-stable and marks it for CSS overrides", () => {
     const heroSource = readComponent("hero.tsx");

@@ -1,7 +1,8 @@
 import { faAmazon } from "@fortawesome/free-brands-svg-icons";
 import { faHome, faShare } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { motion } from "motion/react";
+import { useSyncExternalStore } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { type MetaFunction } from "react-router";
 import { ProfileLink } from "~/components/profile-link";
 import ProfileSection from "~/components/profile-section";
@@ -78,16 +79,26 @@ const share = async (name: string) => {
         url: window.location.href,
       });
     } catch (error) {
-      console.error("Error sharing:", error);
+      if (!(error instanceof DOMException && error.name === "AbortError"))
+        console.error("Error sharing:", error);
     }
   }
 };
 
+const subscribe = () => () => {};
+
 export default function Wishlist() {
+  const shouldReduceMotion = useReducedMotion();
+  const canShare = useSyncExternalStore(
+    subscribe,
+    () => typeof navigator.share === "function",
+    () => false,
+  );
   return (
     <div className="lg:w-[56rem]">
       <ProfileSection>
         <div className="text-center mb-8">
+          <h1 className="sr-only">Family wishlists</h1>
           <p className="text-stone-600 dark:text-stone-400">
             Browse gift ideas for the whole family
           </p>
@@ -97,24 +108,32 @@ export default function Wishlist() {
           {wishLists.map(({ name, links }, index) => (
             <motion.div
               key={name}
+              data-motion-entrance=""
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              className="mb-4 md:mb-0 bg-stone-100 dark:bg-stone-900 rounded-lg shadow-md p-6 
-                hover:shadow-xl hover:scale-102 hover:bg-stone-50 dark:hover:bg-stone-600 
-                transform transition-all duration-200"
+              transition={
+                shouldReduceMotion
+                  ? { duration: 0 }
+                  : { duration: 0.5, delay: index * 0.1 }
+              }
+              className="mb-4 md:mb-0 bg-stone-100 dark:bg-stone-900 rounded-lg shadow-md p-6
+                hover:shadow-xl motion-safe:hover:scale-102 hover:bg-stone-50 dark:hover:bg-stone-600
+                motion-safe:transition-all motion-safe:duration-200"
             >
               <div className="flex justify-between items-center mb-4">
                 <h2 className="text-2xl font-bold text-center">{name}</h2>
-                <motion.button
-                  onClick={() => share(name)}
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.9 }}
-                  className="text-stone-600 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200"
-                  title="Share wishlist"
-                >
-                  <FontAwesomeIcon icon={faShare} />
-                </motion.button>
+                {canShare && (
+                  <motion.button
+                    aria-label={`Share ${name}’s wishlist`}
+                    onClick={() => share(name)}
+                    whileHover={shouldReduceMotion ? undefined : { scale: 1.1 }}
+                    whileTap={shouldReduceMotion ? undefined : { scale: 0.9 }}
+                    className="text-stone-600 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200"
+                    title="Share wishlist"
+                  >
+                    <FontAwesomeIcon icon={faShare} />
+                  </motion.button>
+                )}
               </div>
 
               <div className="text-sm text-stone-500 dark:text-stone-400 mb-4">
@@ -123,14 +142,19 @@ export default function Wishlist() {
 
               <ul className="space-y-3">
                 {links.map(({ label, icon, href }) => (
-                  <motion.li key={label} whileHover={{ scale: 1.02 }}>
+                  <motion.li
+                    key={label}
+                    whileHover={
+                      shouldReduceMotion ? undefined : { scale: 1.02 }
+                    }
+                  >
                     <ProfileLink href={href}>
                       <div
-                        className="flex items-center gap-3 p-3 rounded-md hover:bg-stone-200 
+                        className="flex items-center gap-3 p-3 rounded-md hover:bg-stone-200
                         dark:hover:bg-stone-700 transition-colors"
                       >
                         <div
-                          className="w-8 h-8 flex items-center justify-center 
+                          className="w-8 h-8 flex items-center justify-center
                           bg-stone-200 dark:bg-stone-700 rounded-full"
                         >
                           <FontAwesomeIcon icon={icon} className="w-4 h-4" />

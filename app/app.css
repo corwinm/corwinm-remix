@@ -231,3 +231,22 @@
     }
   }
 }
+
+/* Reveal server-rendered content if the client bundle never hydrates. */
+body:not([data-hydrated]) [data-motion-entrance] {
+  animation: reveal-content 0s 3s forwards;
+}
+
+@keyframes reveal-content {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (scripting: none), print {
+  [data-motion-entrance] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
