@@ -10,3 +10,6 @@ node_modules
 /build/
 /public/build
 /api/
+
+/test-results/
+/playwright-report/

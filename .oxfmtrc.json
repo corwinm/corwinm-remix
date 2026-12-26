@@ -4,6 +4,8 @@
   "sortPackageJson": false,
   "ignorePatterns": [
     "node_modules",
+    "test-results",
+    "playwright-report",
     "pnpm-lock.yaml",
     ".cache",
     ".env",
