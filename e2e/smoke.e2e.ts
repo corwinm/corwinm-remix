@@ -136,3 +136,10 @@ test("alternate-host requests publish production metadata and discovery URLs", a
     `Sitemap: ${origin}/sitemap.xml`,
   );
 });
+
+test("the document head advertises the blog feed", async ({ page }) => {
+  await page.goto("/blog/introduction");
+  await expect(
+    page.locator('head link[rel="alternate"][type="application/rss+xml"]'),
+  ).toHaveAttribute("href", "/rss.xml");
+});

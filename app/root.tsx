@@ -20,6 +20,7 @@ export const links: LinksFunction = () => [
   { rel: "stylesheet", href: styles },
   { rel: "icon", type: "image/png", href: "/apple-touch-icon.png" },
   { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+  { rel: "alternate", type: "application/rss+xml", href: "/rss.xml" },
   { rel: "manifest", href: "/site.webmanifest" },
 ];
 
