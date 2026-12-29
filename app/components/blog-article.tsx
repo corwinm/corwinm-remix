@@ -1,7 +1,7 @@
 import { Children, isValidElement, type ReactNode } from "react";
 import { Link } from "react-router";
 import { ArrowLeft } from "lucide-react";
-import PageBanner from "./page-banner";
+import PageBanner, { type ArticleScene } from "./page-banner";
 import {
   formatDisplayDate,
   type BlogArticleImage,
@@ -19,6 +19,7 @@ type BuildBlogArticleMetaOptions = {
 
 type BlogArticleProps = {
   slug: string;
+  scene: ArticleScene;
   frontmatter: BlogArticleFrontmatter;
   showDescription?: boolean;
   showCover?: boolean;
@@ -57,6 +58,7 @@ export function buildBlogArticleMeta({
 
 export function BlogArticle({
   slug,
+  scene,
   frontmatter,
   showDescription = false,
   showCover = true,
@@ -78,7 +80,7 @@ export function BlogArticle({
 
   return (
     <article>
-      <PageBanner scene="seattle" className="article-banner">
+      <PageBanner scene={scene} className="article-banner">
         <div className="page-label">
           <Link to="/blog" viewTransition>
             <ArrowLeft aria-hidden size={16} /> Back to Blog
@@ -101,7 +103,6 @@ export function BlogArticle({
               title={image.title}
               width={image.width}
               height={image.height}
-              style={{ viewTransitionName: `blog-image-${slug}` }}
             />
           )}
           {children}

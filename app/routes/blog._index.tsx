@@ -24,7 +24,7 @@ export async function loader() {
 export default function Index({ loaderData }: Route.ComponentProps) {
   return (
     <>
-      <PageBanner scene="seattle">
+      <PageBanner scene="bookshop">
         <h1>Blog</h1>
         <p>
           Things I’m building, breaking, learning, and occasionally
@@ -45,13 +45,12 @@ export default function Index({ loaderData }: Route.ComponentProps) {
             <h2 style={{ viewTransitionName: `blog-title-${post.slug}` }}>
               {post.title}
             </h2>
-            {post.img && (
+            {post.cardImage && (
               <img
-                src={post.img}
-                alt={post.imgAlt ?? ""}
+                src={post.cardImage}
+                alt=""
                 loading="lazy"
                 decoding="async"
-                style={{ viewTransitionName: `blog-image-${post.slug}` }}
               />
             )}
             <div className="post-meta">

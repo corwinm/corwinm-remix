@@ -90,7 +90,7 @@ export default function Wishlist() {
   );
   return (
     <>
-      <PageBanner scene="coast">
+      <PageBanner scene="gifts">
         <h1>Family wishlists</h1>
         <p>Browse gift ideas for the whole family.</p>
       </PageBanner>

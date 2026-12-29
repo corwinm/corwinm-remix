@@ -42,7 +42,7 @@
   background: #03091c;
   width: 100%;
   aspect-ratio: 1.9;
-  object-fit: contain;
+  object-fit: cover;
 }
 .post-card :is(h2, p, .post-meta) {
   margin-inline: clamp(18px, 1.8vw, 30px);

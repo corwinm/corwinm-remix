@@ -96,7 +96,10 @@ export function ErrorBoundary() {
   const error = useRouteError();
   const status = isRouteErrorResponse(error) ? error.status : 500;
   return (
-    <PageBanner scene="coast" className="error-banner">
+    <PageBanner
+      scene={status === 404 ? "lost" : "outage"}
+      className="error-banner"
+    >
       <span className="page-label">Error {status}</span>
       <h1>{errorTitle(error)}</h1>
       <p>

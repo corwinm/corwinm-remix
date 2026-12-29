@@ -1,16 +1,18 @@
 import { type ReactNode } from "react";
 
+export type ArticleScene = "storm" | "workbench" | "mailbox";
+
 export default function PageBanner({
   scene,
   children,
   className = "",
 }: {
-  scene: "seattle" | "rainier" | "coast";
+  scene: "bookshop" | "bridge" | "gifts" | "lost" | "outage" | ArticleScene;
   children: ReactNode;
   className?: string;
 }) {
   return (
-    <header className={`page-banner ${className}`}>
+    <header data-scene={scene} className={`page-banner ${className}`}>
       <img
         className="banner-art"
         alt=""

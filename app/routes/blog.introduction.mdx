@@ -8,6 +8,7 @@ meta:
 headers:
   Cache-Control: s-maxage=2592000, stale-while-revalidate=86400, stale-if-error=604800
 created: 2024-01-01
+cardImage: /cards/journal.webp
 image:
   src: /blog-introduction.jpg
   alt: "A meme introducing Corwin Marsh's blog"
@@ -28,7 +29,7 @@ export const meta = ({ location, matches }) =>
   });
 export const headers = frontmatter.headers;
 
-<BlogArticle slug="introduction" frontmatter={frontmatter}>
+<BlogArticle slug="introduction" scene="mailbox" frontmatter={frontmatter}>
 
 <h2 id="ok-here-we-go">
   <a href="#ok-here-we-go">Ok! Here we go!</a>

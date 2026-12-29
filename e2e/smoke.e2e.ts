@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
   // Analytics endpoints are provided by Vercel only in hosted deployments.
@@ -146,20 +146,67 @@ test("the document head advertises the blog feed", async ({ page }) => {
   await expect(feed).toHaveAttribute("title", "Corwin W. Marsh - Blog");
 });
 
-test("blog links keep their titles and describe only informative images", async ({
+test("blog cards leave image descriptions to the article content", async ({
   page,
 }) => {
   await page.goto("/blog");
-  const card = page.locator('a[href="/blog/arashi"]');
-  await expect(card.locator("img")).toHaveAttribute("alt", "");
-  await expect(card).toHaveAccessibleName(
-    /^Chasing the Storm\. The Arashi CLI/,
+  const cards = page.locator(".post-card");
+  for (const card of await cards.all()) {
+    await expect(card.locator("img")).toHaveAttribute("alt", "");
+    const title = await card.getByRole("heading").innerText();
+    await expect(page.getByRole("link", { name: title })).toHaveCount(1);
+  }
+  await page.locator('a[href="/blog/oil-code"]').click();
+  await expect(page.locator(".prose > img").first()).toHaveAttribute(
+    "alt",
+    /^Thanos Meme:/,
   );
-  const article = page.locator('a[href="/blog/oil-code"]');
-  await expect(article.locator("img")).toHaveAttribute("alt", /^Thanos Meme:/);
-  await expect(article).toHaveAccessibleName(
-    /^The what, why, and how of Oil\.code Thanos Meme:/,
-  );
+});
+
+test("page artwork loads and stays unique across the site", async ({
+  page,
+}) => {
+  const artwork = new Set<string>();
+  async function record(image: Locator, path: string) {
+    await image.scrollIntoViewIfNeeded();
+    const src = await image.evaluate(async (img: HTMLImageElement) => {
+      await img.decode();
+      return img.currentSrc;
+    });
+    expect(
+      artwork.has(src),
+      `${src} on ${path} already belongs to another page`,
+    ).toBe(false);
+    artwork.add(src);
+  }
+
+  await page.goto("/");
+  await expect(page.locator("body")).toHaveAttribute("data-hydrated", "");
+  for (let i = 0; i < 3; i++) {
+    if (i > 0) await page.getByRole("button", { name: "Next scene" }).click();
+    await record(page.locator(".landscape img"), "/");
+  }
+
+  await page.goto("/blog");
+  const articles = await page
+    .locator(".post-card")
+    .evaluateAll((links) =>
+      links.map((link) => new URL((link as HTMLAnchorElement).href).pathname),
+    );
+  expect(articles.length).toBeGreaterThan(0);
+  for (const path of [
+    "/blog",
+    ...articles,
+    "/resume",
+    "/wishlist",
+    "/missing-artwork-test",
+  ]) {
+    if (path !== "/blog") await page.goto(path);
+    await expect(page.locator(".banner-art")).toHaveCount(1);
+    for (const image of await page.locator("main img").all()) {
+      await record(image, path);
+    }
+  }
 });
 
 test("landscapes cycle on request and music starts only after activation", async ({

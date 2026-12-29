@@ -7,7 +7,6 @@ export type MdxFrontmatterMeta = {
 export type BlogArticleImage = {
   src: string;
   alt: string;
-  cardAlt?: string;
   width: number;
   height: number;
   socialType: string;
@@ -18,6 +17,7 @@ export type BlogFrontmatter = {
   created?: string;
   meta: MdxFrontmatterMeta[];
   image?: BlogArticleImage;
+  cardImage?: string;
 };
 
 export type BlogMdxModule = {
@@ -30,8 +30,7 @@ export type BlogPostSummary = {
   displayDate?: string;
   title?: string;
   description?: string;
-  img?: string;
-  imgAlt?: string;
+  cardImage?: string;
 };
 
 function getMetaTitle(meta: MdxFrontmatterMeta[]) {
@@ -58,7 +57,6 @@ export function createBlogPostSummary(
   const slug = fileName.replace(/\.mdx?$/, "").replace(/\.\/blog\./, "");
 
   const title = getMetaTitle(frontmatter.meta);
-  const alt = frontmatter.image?.cardAlt ?? frontmatter.image?.alt;
 
   return {
     slug,
@@ -67,9 +65,8 @@ export function createBlogPostSummary(
       ? formatDisplayDate(frontmatter.created)
       : undefined,
     title,
-    imgAlt: alt === title ? "" : alt,
     description: getMetaContent(frontmatter.meta, "description"),
-    img: getMetaContent(frontmatter.meta, "og:image"),
+    cardImage: frontmatter.cardImage,
   };
 }
 

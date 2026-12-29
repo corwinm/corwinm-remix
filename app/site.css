@@ -868,13 +868,27 @@ body:not([data-hydrated]) :is(.soundtrack, .scenes) {
   object-fit: cover;
   object-position: 80% 45%;
 }
+@media (width > 660px) {
+  .page-banner[data-scene="bridge"] .banner-art {
+    object-position: 80% 70%;
+  }
+  .page-banner[data-scene="lost"] .banner-art {
+    object-position: 67% 45%;
+  }
+}
 .page-banner::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(#030a22e6, transparent 35%, transparent 76%, var(--night)),
+    linear-gradient(
+      #030a22e6,
+      #030a22bf 14%,
+      transparent 35%,
+      transparent 76%,
+      var(--night)
+    ),
     linear-gradient(90deg, #050c20d9 28%, #050c20ac 46%, transparent 67%);
 }
 .banner-copy {
@@ -954,7 +968,8 @@ body:not([data-hydrated]) :is(.share-page, .print-resume) {
     background:
       linear-gradient(
         #030a22ee,
-        transparent 30%,
+        #030a22bf 14%,
+        transparent 32%,
         transparent 78%,
         var(--night)
       ),

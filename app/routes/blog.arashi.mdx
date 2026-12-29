@@ -8,10 +8,10 @@ meta:
 headers:
   Cache-Control: s-maxage=2592000, stale-while-revalidate=86400, stale-if-error=604800
 created: 2026-05-31
+cardImage: /cards/branch.webp
 image:
   src: /blog-arashi-cli.svg
   alt: Chasing the Storm. The Arashi CLI title card
-  cardAlt: ""
   width: 1200
   height: 630
   socialType: image/png
@@ -28,7 +28,7 @@ export const meta = ({ location, matches }) =>
   });
 export const headers = frontmatter.headers;
 
-<BlogArticle slug="arashi" frontmatter={frontmatter} showDescription showCover={false}>
+<BlogArticle slug="arashi" scene="storm" frontmatter={frontmatter} showDescription showCover={false}>
 
 <h2 id="agents-microservices-worktrees">
   <a href="#agents-microservices-worktrees">
