@@ -17,6 +17,16 @@ import AppLayout from "./components/layout";
 import { buildMeta, siteName, siteOrigin } from "./lib/seo";
 
 export const links: LinksFunction = () => [
+  { rel: "preconnect", href: "https://fonts.googleapis.com" },
+  {
+    rel: "preconnect",
+    href: "https://fonts.gstatic.com",
+    crossOrigin: "anonymous",
+  },
+  {
+    rel: "stylesheet",
+    href: "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap",
+  },
   { rel: "stylesheet", href: styles },
   { rel: "icon", type: "image/png", href: "/apple-touch-icon.png" },
   { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
@@ -52,7 +62,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         ref={(body) => {
           body?.setAttribute("data-hydrated", "");
         }}
-        className="dark:bg-stone-800 dark:text-white font-sans"
+        className="bg-slate-50 text-slate-900 antialiased selection:bg-indigo-500/20 selection:text-indigo-900 dark:bg-[#060913] dark:text-slate-100 dark:selection:bg-indigo-400/30 dark:selection:text-indigo-100 font-sans"
       >
         <AppLayout>{children}</AppLayout>
         <ScrollRestoration />

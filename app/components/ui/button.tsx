@@ -11,11 +11,11 @@ const buttonVariants = cva(
         default:
           "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90",
         gradient:
-          "bg-gradient-to-r from-indigo-400 to-indigo-300 text-white shadow-lg hover:shadow-[0_0_25px_rgba(129,140,248,0.45)] transition-shadow",
+          "bg-gradient-to-r from-indigo-600 via-indigo-500 to-sky-500 text-white shadow-lg shadow-indigo-500/25 hover:brightness-110 hover:shadow-[0_0_28px_rgba(99,102,241,0.45)] transition-[filter,box-shadow,transform] dark:from-indigo-500 dark:via-indigo-400 dark:to-sky-400 dark:text-slate-950",
         destructive:
           "bg-destructive text-white shadow-xs hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40",
         outline:
-          "bg-transparent border-2 border-indigo-400 text-indigo-400 dark:text-white hover:bg-indigo-400 hover:text-white",
+          "bg-white/70 border border-slate-300 text-slate-900 hover:border-indigo-500 hover:bg-indigo-50/80 hover:text-indigo-700 backdrop-blur-sm dark:bg-slate-900/50 dark:border-slate-700/80 dark:text-slate-100 dark:hover:border-indigo-400/70 dark:hover:bg-indigo-500/15 dark:hover:text-white",
         secondary:
           "bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",

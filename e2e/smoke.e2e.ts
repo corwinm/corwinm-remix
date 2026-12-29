@@ -161,3 +161,46 @@ test("blog links keep their titles and describe only informative images", async 
     /^The what, why, and how of Oil\.code Thanos Meme:/,
   );
 });
+
+test("interactive developer workbench and command palette work on the homepage", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator("body")).toHaveAttribute("data-hydrated", "");
+
+  const workbench = page.locator("#workbench");
+  await workbench.scrollIntoViewIfNeeded();
+
+  // oil.code simulator: rename a buffer line and apply via :w
+  await workbench.getByRole("button", { name: "Rename draft" }).click();
+  await expect(workbench).toContainText(
+    "content/draft-notes.md → content/architecture-spec.md",
+  );
+  await workbench.getByRole("button", { name: /:w — Apply 1 change/ }).click();
+  await expect(workbench).toContainText(
+    ":w applied 1 filesystem operation cleanly.",
+  );
+
+  // Arashi simulator: add a synchronized multi-repo worktree
+  await workbench.getByRole("tab", { name: "Arashi" }).click();
+  await workbench
+    .getByRole("button", { name: "arashi add feat/observatory" })
+    .click();
+  await expect(workbench).toContainText(
+    ".worktrees/feat-observatory/web-frontend",
+  );
+
+  // coding-agents-tmux simulator: approve human-in-the-loop diff
+  await workbench.getByRole("tab", { name: "coding-agents-tmux" }).click();
+  await workbench.getByRole("button", { name: "Approve diff [y]" }).click();
+  await expect(workbench).toContainText("applied changes & verified 14/14");
+
+  // Command palette: open via header button, filter, and close via Escape
+  await page.getByRole("button", { name: "Open command palette" }).click();
+  const dialog = page.getByRole("dialog", { name: "Command palette" });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("textbox", { name: "Search commands" }).fill("arashi");
+  await expect(dialog).toContainText("Launch Arashi worktree graph");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});

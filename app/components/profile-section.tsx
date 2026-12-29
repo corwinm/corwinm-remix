@@ -9,10 +9,12 @@ export default function ProfileSection({ children }: { children: ReactNode }) {
       data-motion-entrance=""
       initial={{ opacity: 0, translateY: 64 }}
       transition={
-        shouldReduceMotion ? { duration: 0 } : { duration: 1.6, delay: 0.6 }
+        shouldReduceMotion
+          ? { duration: 0 }
+          : { duration: 0.65, ease: [0.22, 1, 0.36, 1] }
       }
       whileInView={{ opacity: 1, translateY: 0 }}
-      viewport={{ once: true }}
+      viewport={{ once: true, margin: "-60px" }}
     >
       {children}
     </motion.section>

@@ -1,11 +1,13 @@
 import { useLoaderData } from "react-router";
-import { siteOrigin } from "~/lib/seo";
 import AboutSection from "~/components/about-section";
 import ContactSection from "~/components/contact-section";
 import ExperienceSection from "~/components/experience-section";
 import Hero from "~/components/hero";
 import ProjectsSection from "~/components/projects-section";
+import WritingSection from "~/components/writing-section";
+import { getBlogPostSummaries } from "~/content/blog";
 import { buildProfilePageStructuredData } from "~/lib/profile-structured-data";
+import { siteOrigin } from "~/lib/seo";
 
 export function headers() {
   return {
@@ -15,11 +17,16 @@ export function headers() {
 }
 
 export function loader() {
-  return { origin: siteOrigin };
+  return {
+    origin: siteOrigin,
+    posts: getBlogPostSummaries(
+      import.meta.glob("./blog.*.mdx", { eager: true }),
+    ),
+  };
 }
 
 const IndexPage = () => {
-  const { origin } = useLoaderData<typeof loader>();
+  const { origin, posts } = useLoaderData<typeof loader>();
   const structuredData = buildProfilePageStructuredData(origin);
 
   return (
@@ -34,6 +41,7 @@ const IndexPage = () => {
       <AboutSection />
       <ProjectsSection />
       <ExperienceSection />
+      <WritingSection posts={posts} />
       <ContactSection />
     </>
   );
