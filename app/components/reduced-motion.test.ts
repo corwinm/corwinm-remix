@@ -6,12 +6,7 @@ const readComponent = (fileName: string) =>
 
 const componentSources = [
   "../routes/wishlist.tsx",
-  "hero.tsx",
-  "profile-image.tsx",
   "profile-section.tsx",
-  "projects-section.tsx",
-  "contact-section.tsx",
-  "link-header.tsx",
   "profile-link.tsx",
   "social-links.tsx",
 ].map((fileName) => ({ fileName, source: readComponent(fileName) }));
@@ -42,28 +37,11 @@ describe("reduced-motion support", () => {
   });
 
   it("keeps entrance markup SSR-stable and marks it for CSS overrides", () => {
-    const heroSource = readComponent("hero.tsx");
-    expect(heroSource).toContain('data-motion-entrance=""');
-    expect(heroSource).toContain("initial={{ scale: 1.5, opacity: 0 }}");
-    expect(heroSource).toContain("initial={{ y: 20, opacity: 0 }}");
-
-    const profileSource = readComponent("profile-image.tsx");
-    expect(profileSource).toContain('data-motion-entrance=""');
-    expect(profileSource).toContain("initial={{ scale: 1.5, opacity: 0 }}");
-
     const profileSectionSource = readComponent("profile-section.tsx");
     expect(profileSectionSource).toContain('data-motion-entrance=""');
     expect(profileSectionSource).toContain(
       "initial={{ opacity: 0, translateY: 64 }}",
     );
-
-    const projectsSource = readComponent("projects-section.tsx");
-    expect(projectsSource).toContain('data-motion-entrance=""');
-    expect(projectsSource).toContain("initial={{ opacity: 0, y: 24 }}");
-
-    const contactSource = readComponent("contact-section.tsx");
-    expect(contactSource).toContain('data-motion-entrance=""');
-    expect(contactSource).toContain("initial={{ opacity: 0, y: 20 }}");
   });
 
   it("makes entrance content immediately visible with reduced motion before hydration", () => {
@@ -79,34 +57,12 @@ describe("reduced-motion support", () => {
   });
 
   it("removes entrance transition duration when reduced motion is requested", () => {
-    for (const fileName of [
-      "hero.tsx",
-      "profile-image.tsx",
-      "profile-section.tsx",
-      "projects-section.tsx",
-      "contact-section.tsx",
-    ]) {
-      expect(readComponent(fileName)).toMatch(
-        /transition=\{\s*shouldReduceMotion\s*\? \{ duration: 0 \}/,
-      );
-    }
+    expect(readComponent("profile-section.tsx")).toMatch(
+      /transition=\{\s*shouldReduceMotion\s*\? \{ duration: 0 \}/,
+    );
   });
 
-  it("disables hover and tap transforms on cards and animated links", () => {
-    const contactSource = readComponent("contact-section.tsx");
-    expect(contactSource.match(/const shouldReduceMotion/g)).toHaveLength(2);
-    expect(contactSource).toContain(
-      "whileHover={shouldReduceMotion ? undefined : { scale: 1.02 }}",
-    );
-
-    const linkHeaderSource = readComponent("link-header.tsx");
-    expect(linkHeaderSource).toMatch(
-      /whileHover=\{\s*shouldReduceMotion\s*\? undefined/,
-    );
-    expect(linkHeaderSource).toContain(
-      "whileTap={shouldReduceMotion ? undefined : { scale: 0.9 }}",
-    );
-
+  it("disables hover and tap transforms on animated links", () => {
     const profileLinkSource = readComponent("profile-link.tsx");
     expect(profileLinkSource.match(/const shouldReduceMotion/g)).toHaveLength(
       2,

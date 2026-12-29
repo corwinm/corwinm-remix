@@ -1,23 +1,21 @@
-import { readFileSync } from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { publicProfile } from "~/content/profile";
+import ContactSection from "./contact-section";
 
-const contactSectionSource = readFileSync(
-  new URL("./contact-section.tsx", import.meta.url),
-  "utf8",
-);
-const linkHeaderSource = readFileSync(
-  new URL("./link-header.tsx", import.meta.url),
-  "utf8",
-);
-
-describe("contact section heading hierarchy", () => {
-  it("nests the contact card heading directly below the section heading", () => {
-    expect(linkHeaderSource).toContain("<h2");
-    expect(contactSectionSource).toMatch(
-      /<h3\b[^>]*text-2xl[^>]*>\s*Find me online\s*<\/h3>/,
-    );
-    expect(contactSectionSource).not.toMatch(
-      /<h4\b[^>]*>\s*Find me online\s*<\/h4>/,
-    );
+const html = renderToStaticMarkup(createElement(ContactSection));
+describe("contact section", () => {
+  it("has a linkable second-level heading", () => {
+    expect(html).toMatch(/<h2 id="contact">.*Get in touch.*<\/h2>/);
+  });
+  it("links directly to Corwin’s social profiles and back to the top", () => {
+    for (const href of [
+      publicProfile.links.linkedin,
+      publicProfile.links.bluesky,
+      publicProfile.links.github,
+      "#home",
+    ])
+      expect(html).toContain(`href="${href}"`);
   });
 });

@@ -1,81 +1,137 @@
-import { motion, useReducedMotion } from "motion/react";
-import { Link } from "react-router";
 import {
-  heroCtaLayoutClassNames,
-  heroHeadingLines,
-  heroPrimaryCta,
-  heroSecondaryCtas,
-} from "./hero-content";
-import ProfileImage from "./profile-image";
-import { Button } from "./ui/button";
+  faBluesky,
+  faGithub,
+  faLinkedin,
+} from "@fortawesome/free-brands-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  ArrowDown,
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  MapPin,
+} from "lucide-react";
+import { useEffect, useState } from "react";
+import { publicProfile } from "~/content/profile";
+import { heroHeadingLines } from "./hero-content";
+
+const scenes = [
+  {
+    id: "rainier",
+    name: "Mount Rainier",
+    alt: "A programmer by a campfire overlooking Mount Rainier at sunset.",
+  },
+  {
+    id: "seattle",
+    name: "Seattle rain",
+    alt: "A desk and a sleeping cat by a rainy window overlooking Seattle.",
+  },
+  {
+    id: "coast",
+    name: "Pacific coast",
+    alt: "A stargazer beneath the northern lights on the Pacific coast.",
+  },
+];
+
+const localTime = new Intl.DateTimeFormat("en-US", {
+  hour: "numeric",
+  minute: "2-digit",
+  timeZone: "America/Los_Angeles",
+  timeZoneName: "short",
+});
+
+function Location() {
+  const [time, setTime] = useState("");
+  useEffect(() => {
+    const update = () => setTime(localTime.format(new Date()));
+    update();
+    const timer = window.setInterval(update, 10000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return (
+    <p className="home-location">
+      <MapPin size={16} aria-hidden />
+      {publicProfile.city}, WA{" "}
+      {time && (
+        <>
+          <span aria-hidden>/</span>
+          {time}
+        </>
+      )}
+    </p>
+  );
+}
 
 export default function Hero() {
-  const shouldReduceMotion = useReducedMotion();
-
+  const [index, setIndex] = useState(0);
+  const scene = scenes[index];
+  function step(direction: number) {
+    setIndex((i) => (i + direction + scenes.length) % scenes.length);
+  }
   return (
-    <section className="relative my-6 text-center md:text-left">
-      <h1 className="text-transparent text-4xl md:text-8xl font-bold">
-        {heroHeadingLines.map((line, index) => (
-          <motion.span
-            data-motion-entrance=""
-            className="block pt-2 pb-4 bg-clip-text bg-linear-to-r from-indigo-400 to-indigo-300"
-            initial={{ scale: 1.5, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={
-              shouldReduceMotion
-                ? { duration: 0 }
-                : {
-                    duration: index === 0 ? 0.75 : 1,
-                    delay: index * 0.15,
-                  }
-            }
-            key={line}
-          >
-            <span>{line}</span>
-          </motion.span>
-        ))}
-      </h1>
-      <div className="relative">
-        <ProfileImage />
-        <div className="mt-8 flex justify-center md:justify-start md:mt-16">
-          <motion.div
-            data-motion-entrance=""
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={
-              shouldReduceMotion
-                ? { duration: 0 }
-                : { duration: 0.5, delay: 0.6 }
-            }
-            className={heroCtaLayoutClassNames.container}
-          >
-            <Button
-              asChild
-              variant="gradient"
-              className={heroCtaLayoutClassNames.primaryButton}
-            >
-              <a href={heroPrimaryCta.href}>{heroPrimaryCta.label}</a>
-            </Button>
-            <div className={heroCtaLayoutClassNames.secondaryGroup}>
-              {heroSecondaryCtas.map((cta) => (
-                <Button
-                  key={cta.href}
-                  asChild
-                  variant="outline"
-                  className={heroCtaLayoutClassNames.secondaryButton}
-                >
-                  {cta.href.startsWith("/") ? (
-                    <Link to={cta.href} viewTransition>
-                      {cta.label}
-                    </Link>
-                  ) : (
-                    <a href={cta.href}>{cta.label}</a>
-                  )}
-                </Button>
-              ))}
-            </div>
-          </motion.div>
+    <section className="home-hero" aria-labelledby="hero-title">
+      <div className="landscape" data-scene={scene.id}>
+        <img
+          src={`/scenes/${scene.id}.webp`}
+          alt={scene.alt}
+          fetchPriority="high"
+        />
+        <div className="sparkles" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+          <i />
         </div>
+        <div className="firelight" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </div>
+      </div>
+      <div className="home-intro home-width">
+        <Location />
+        <h1 id="hero-title">
+          <span data-motion-entrance="">{publicProfile.name}</span>
+          <span aria-hidden="true" className="cursor-block" />
+        </h1>
+        <p className="roles">{heroHeadingLines.join(" ")}</p>
+        <div className="home-actions">
+          <a href="#projects" className="pixel-button">
+            View projects <ArrowDown aria-hidden size={19} />
+          </a>
+          <a href="#contact" className="pixel-button secondary">
+            Get in touch <ArrowUpRight aria-hidden size={19} />
+          </a>
+        </div>
+      </div>
+      <div className="hero-bottom home-width">
+        <div className="home-social">
+          <a href={publicProfile.links.github} aria-label="GitHub">
+            <FontAwesomeIcon icon={faGithub} />
+          </a>
+          <a href={publicProfile.links.linkedin} aria-label="LinkedIn">
+            <FontAwesomeIcon icon={faLinkedin} />
+          </a>
+          <a href={publicProfile.links.bluesky} aria-label="Bluesky">
+            <FontAwesomeIcon icon={faBluesky} />
+          </a>
+        </div>
+        <fieldset aria-label="Choose a landscape" className="scenes">
+          <button
+            type="button"
+            aria-label="Previous scene"
+            onClick={() => step(-1)}
+          >
+            <ChevronLeft aria-hidden size={18} />
+          </button>
+          <span aria-live="polite" aria-atomic="true">
+            {scene.name}
+          </span>
+          <button type="button" aria-label="Next scene" onClick={() => step(1)}>
+            <ChevronRight aria-hidden size={18} />
+          </button>
+        </fieldset>
       </div>
     </section>
   );

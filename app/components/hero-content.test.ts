@@ -1,48 +1,23 @@
-import { readFileSync } from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import {
-  heroHeadingLines,
-  heroPrimaryCta,
-  heroSecondaryCtas,
-  heroCtaLayoutClassNames,
-} from "./hero-content";
+import { publicProfile } from "~/content/profile";
+import Hero from "./hero";
 
-describe("hero content", () => {
-  it("leads with the chosen homepage identity", () => {
-    expect(heroHeadingLines).toEqual([
-      "Software Architect.",
-      "Agentic Engineer.",
-      "Dad.",
-    ]);
+const html = renderToStaticMarkup(createElement(Hero));
+describe("homepage introduction", () => {
+  it("renders Corwin’s name and all three roles before hydration", () => {
+    expect(html).toMatch(/<h1[^>]*>.*Corwin W\. Marsh.*<\/h1>/);
+    expect(html).toContain("Software Architect. Agentic Engineer. Dad.");
   });
-
-  it("renders the chosen identity without rotating alternatives", () => {
-    const heroSource = readFileSync(
-      new URL("./hero.tsx", import.meta.url),
-      "utf8",
-    );
-
-    expect(heroSource).not.toContain("RotatingMiddleLine");
-    expect(heroSource).not.toContain("setInterval");
-    expect(heroSource).not.toContain("heroMiddleLineOptions");
-  });
-
-  it("prioritizes connect as the primary hero CTA", () => {
-    expect(heroPrimaryCta).toEqual({
-      label: "Connect with me",
-      href: "#contact",
-    });
-    expect(heroSecondaryCtas).toEqual([
-      { label: "Projects", href: "#projects" },
-      { label: "Blog", href: "/blog" },
-    ]);
-  });
-
-  it("keeps hero CTAs inline on desktop and tap-friendly on mobile", () => {
-    expect(heroCtaLayoutClassNames.container).toContain("md:flex-row");
-    expect(heroCtaLayoutClassNames.secondaryGroup).toContain("grid-cols-2");
-    expect(heroCtaLayoutClassNames.secondaryGroup).toContain("md:flex");
-    expect(heroCtaLayoutClassNames.primaryButton).toContain("w-full");
-    expect(heroCtaLayoutClassNames.secondaryButton).toContain("min-h-11");
+  it("offers direct paths to projects and contact", () => {
+    expect(html).toMatch(/href="#projects"[^>]*>View projects/);
+    expect(html).toMatch(/href="#contact"[^>]*>Get in touch/);
+    for (const href of [
+      publicProfile.links.github,
+      publicProfile.links.linkedin,
+      publicProfile.links.bluesky,
+    ])
+      expect(html).toContain(href);
   });
 });

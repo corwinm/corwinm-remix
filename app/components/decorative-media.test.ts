@@ -11,22 +11,11 @@ describe("homepage decorative media", () => {
     );
   });
 
-  it("hides the decorative contact background from assistive technology", () => {
-    const contactSource = readComponent("contact-section.tsx");
-
-    expect(contactSource).toMatch(
-      /src=\{pnwBannerImage\}[\s\S]*?alt=""[\s\S]*?className="absolute inset-0/,
-    );
-    expect(contactSource).not.toContain(
-      'alt="Starry Pacific Northwest mountain landscape"',
-    );
-  });
-
   it("hides decorative external-link icons from assistive technology", () => {
     const projectSource = readComponent("projects-section.tsx");
     const socialSource = readComponent("social-links.tsx");
 
-    expect(projectSource).toMatch(/<ExternalLink\s+aria-hidden(?:="true")?/);
+    expect(projectSource).toMatch(/<ArrowUpRight\s+aria-hidden(?:="true")?/);
     expect(socialSource).toMatch(
       /<FontAwesomeIcon\s+aria-hidden="true"\s+icon=\{faExternalLinkSquareAlt\}/,
     );

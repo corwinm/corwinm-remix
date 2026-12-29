@@ -161,3 +161,100 @@ test("blog links keep their titles and describe only informative images", async 
     /^The what, why, and how of Oil\.code Thanos Meme:/,
   );
 });
+
+test("landscapes cycle on request and music starts only after activation", async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/scenes/"))
+      requests.push(new URL(request.url()).pathname);
+  });
+  await page.goto("/");
+  await expect(page.locator("body")).toHaveAttribute("data-hydrated", "");
+  expect(requests).toContain("/scenes/rainier.webp");
+  expect(requests).not.toContain("/scenes/seattle.webp");
+  expect(requests).not.toContain("/scenes/coast.webp");
+  expect(requests).not.toContain("/scenes/twilight.mp3");
+
+  const next = page.getByRole("button", { name: "Next scene" });
+  const previous = page.getByRole("button", { name: "Previous scene" });
+  for (const [control, name, description] of [
+    [previous, "Pacific coast", /northern lights/],
+    [next, "Mount Rainier", /campfire/],
+    [next, "Seattle rain", /rainy window/],
+  ] as const) {
+    await control.press("Enter");
+    await expect(page.getByText(name, { exact: true })).toBeVisible();
+    await expect
+      .poll(() =>
+        page
+          .getByRole("img", { name: description })
+          .evaluate((img: HTMLImageElement) => img.naturalWidth),
+      )
+      .toBeGreaterThan(0);
+  }
+  const music = page.getByRole("button", { name: "Background music" });
+  await expect(music).toHaveAttribute("aria-pressed", "false");
+  await music.click();
+  await expect(music).toHaveAttribute("aria-pressed", "true");
+  await expect
+    .poll(() =>
+      page
+        .locator("audio")
+        .evaluate((audio: HTMLAudioElement) => audio.currentTime),
+    )
+    .toBeGreaterThan(0);
+  await music.click();
+  await expect(music).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator("audio")).toHaveJSProperty("paused", true);
+});
+
+test("the mobile hero fits narrow screens and respects reduced motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 320, height: 690 });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Corwin W. Marsh",
+  );
+  await expect(
+    page.getByRole("button", { name: "Next scene" }),
+  ).toBeInViewport();
+  expect(
+    await page
+      .locator(".home-hero")
+      .evaluate((hero) => hero.getAnimations({ subtree: true }).length),
+  ).toBe(0);
+  await page
+    .getByRole("link", { name: "Get in touch", exact: true })
+    .first()
+    .click();
+  await expect(page.locator("#contact")).toBeInViewport();
+});
+
+test.describe("static portfolio", () => {
+  test.use({ javaScriptEnabled: false });
+  test("keeps navigation and disclosures usable without interactive media", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: "Next scene" })).toBeHidden();
+    await expect(
+      page.getByRole("button", { name: "Background music" }),
+    ).toBeHidden();
+    await page.getByRole("link", { name: "View projects" }).click();
+    await page.getByText("Details for Arashi").click();
+    await expect(page.getByText(/Designed for multi-repo/)).toBeVisible();
+    await page.getByText("Slalom", { exact: true }).last().click();
+    await expect(page.getByText(/Manage 5 direct reports/)).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "View resume" }),
+    ).toHaveAttribute("href", "/resume");
+  });
+});

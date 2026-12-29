@@ -19,7 +19,7 @@ describe("profile image delivery", () => {
     expect(componentSource).toContain("src={publicProfile.displayImagePath}");
     expect(componentSource).toContain("width={224}");
     expect(componentSource).toContain("height={224}");
-    expect(componentSource).toContain('fetchPriority="high"');
+    expect(componentSource).toContain('loading="lazy"');
     expect(componentSource).not.toContain("src={publicProfile.imagePath}");
   });
 
