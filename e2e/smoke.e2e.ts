@@ -190,10 +190,17 @@ test("interactive developer workbench and command palette work on the homepage",
     ".worktrees/feat-observatory/web-frontend",
   );
 
-  // coding-agents-tmux simulator: approve human-in-the-loop diff
+  // coding-agents-tmux simulator: approve human-in-the-loop diff and verify cross-tool sync into oil.code
   await workbench.getByRole("tab", { name: "coding-agents-tmux" }).click();
   await workbench.getByRole("button", { name: "Approve diff [y]" }).click();
   await expect(workbench).toContainText("applied changes & verified 14/14");
+  await workbench.getByRole("tab", { name: "oil.code" }).click();
+  await expect(workbench).toContainText("via codex");
+
+  // Pacific Northwest Sky Dial: switch atmosphere to Night
+  const nightSkyButton = page.getByRole("button", { name: "Night" });
+  await nightSkyButton.click();
+  await expect(nightSkyButton).toHaveAttribute("aria-pressed", "true");
 
   // Vim statusline command bar: open, filter, and close via Escape
   await page.getByRole("button", { name: "Open command bar" }).click();

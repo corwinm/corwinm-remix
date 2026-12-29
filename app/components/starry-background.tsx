@@ -107,8 +107,8 @@ export default function StarryBackground() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-[-1] overflow-hidden print:hidden"
     >
-      <div className="absolute inset-0 bg-[#f7f5f0] dark:bg-[#111110]" />
-      <div className="absolute inset-x-0 top-0 h-[36rem] bg-gradient-to-b from-[#ebe6dc]/60 via-transparent to-transparent dark:from-[#181b1e]/70 dark:via-transparent dark:to-transparent" />
+      <div className="absolute inset-0 bg-[#f5f4f0] dark:bg-[#0b1018]" />
+      <div className="absolute inset-x-0 top-0 h-[36rem] bg-gradient-to-b from-[#e8e5dc]/50 via-transparent to-transparent dark:from-[#132033]/50 dark:via-transparent dark:to-transparent" />
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
     </div>
   );

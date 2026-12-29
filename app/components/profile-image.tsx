@@ -8,7 +8,7 @@ const ProfileImage: React.FC = () => {
   return (
     <motion.img
       data-motion-entrance=""
-      className="h-56 w-56 rounded-2xl border border-[#161614]/12 object-cover shadow-sm dark:border-[#f2efe9]/12"
+      className="h-44 w-44 rounded-2xl border-2 border-white/25 object-cover shadow-2xl shadow-black/40 sm:h-52 sm:w-52 md:h-56 md:w-56"
       src={publicProfile.displayImagePath}
       width={224}
       height={224}

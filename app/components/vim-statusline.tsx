@@ -5,11 +5,16 @@ import { publicProfile } from "~/content/profile";
 export type WorkbenchToolId = "oil-code" | "arashi" | "tmux" | "pi";
 
 export const WORKBENCH_SELECT_EVENT = "corwin:workbench-select";
+export const COMMAND_BAR_TOGGLE_EVENT = "corwin:command-bar-toggle";
 
 export function dispatchWorkbenchSelect(tool: WorkbenchToolId) {
   window.dispatchEvent(
     new CustomEvent<WorkbenchToolId>(WORKBENCH_SELECT_EVENT, { detail: tool }),
   );
+}
+
+export function dispatchCommandBarToggle() {
+  window.dispatchEvent(new CustomEvent(COMMAND_BAR_TOGGLE_EVENT));
 }
 
 const sectionIds = ["about", "projects", "experience", "writing", "contact"];
@@ -212,7 +217,7 @@ function CommandLineInput({ onClose }: { onClose: () => void }) {
   return (
     <section
       aria-label="Command bar"
-      className="fixed inset-x-0 bottom-8 z-50 mx-auto max-w-2xl px-4 print:hidden"
+      className="fixed inset-x-0 bottom-0 z-50 mx-auto max-w-2xl px-4 lg:bottom-8 print:hidden"
     >
       <div className="overflow-hidden rounded-t-lg border border-b-0 border-[#161614]/15 bg-[#f7f5f0]/98 shadow-lg backdrop-blur-md dark:border-[#f2efe9]/15 dark:bg-[#161614]/98">
         <div className="max-h-56 overflow-y-auto divide-y divide-[#161614]/8 dark:divide-[#f2efe9]/8">
@@ -353,8 +358,13 @@ export default function VimStatusline() {
       }
     };
 
+    const onToggleEvent = () => setCommandOpen((prev) => !prev);
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener(COMMAND_BAR_TOGGLE_EVENT, onToggleEvent);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener(COMMAND_BAR_TOGGLE_EVENT, onToggleEvent);
+    };
   }, [activeSection, commandOpen, isHome]);
 
   const scrollLabel =
@@ -373,14 +383,14 @@ export default function VimStatusline() {
       {commandOpen ? (
         <CommandLineInput onClose={() => setCommandOpen(false)} />
       ) : null}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#161614]/12 bg-[#f7f5f0]/95 font-mono text-[11px] text-[#5c5b55] backdrop-blur-md print:hidden dark:border-[#f2efe9]/12 dark:bg-[#111110]/95 dark:text-[#9a978e]">
+      <div className="fixed inset-x-0 bottom-0 z-40 hidden border-t border-slate-900/10 bg-[#f5f4f0]/95 font-mono text-[11px] text-slate-600 backdrop-blur-md lg:block print:hidden dark:border-white/10 dark:bg-[#0b1018]/95 dark:text-slate-400">
         <div className="mx-auto flex h-8 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <span
               className={`px-1.5 py-0.5 text-[10px] font-medium tracking-wider ${
                 commandOpen
-                  ? "bg-[#2b5c73] text-[#f7f5f0] dark:bg-[#7ab8c9] dark:text-[#111110]"
-                  : "bg-[#161614]/8 text-[#161614] dark:bg-[#f2efe9]/10 dark:text-[#f2efe9]"
+                  ? "bg-[#24597a] text-white dark:bg-[#7ab8c9] dark:text-[#0b1018]"
+                  : "bg-slate-900/8 text-slate-900 dark:bg-white/10 dark:text-white"
               }`}
             >
               {commandOpen ? "COMMAND" : "NORMAL"}
@@ -389,17 +399,9 @@ export default function VimStatusline() {
           </div>
 
           <div className="flex shrink-0 items-center gap-4">
-            <span className="hidden text-[#5c5b55]/75 md:inline dark:text-[#9a978e]/70">
+            <span className="text-slate-500 dark:text-slate-400">
               {isHome ? "j/k sections · : cmd" : ": cmd"}
             </span>
-            <button
-              type="button"
-              onClick={() => setCommandOpen((prev) => !prev)}
-              aria-label="Open command bar"
-              className="rounded px-1.5 py-0.5 text-[#2b5c73] transition-colors hover:bg-[#2b5c73]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2b5c73] dark:text-[#7ab8c9] dark:hover:bg-[#7ab8c9]/15"
-            >
-              :cmd
-            </button>
             <span className="w-8 text-right tabular-nums">{scrollLabel}</span>
           </div>
         </div>

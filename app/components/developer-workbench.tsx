@@ -1,8 +1,19 @@
+import {
+  ArrowRight,
+  Check,
+  GitBranch,
+  Layers,
+  Plus,
+  RefreshCw,
+  RotateCcw,
+  Sparkles,
+  Terminal,
+} from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { WORKBENCH_SELECT_EVENT, type WorkbenchToolId } from "./vim-statusline";
 
 /* -------------------------------------------------------------------------- */
-/*  1. oil.code — Editable Filesystem Buffer Specimen                         */
+/*  Shared Reactive Pipeline State Types                                      */
 /* -------------------------------------------------------------------------- */
 
 interface OilEntry {
@@ -11,7 +22,53 @@ interface OilEntry {
   currentPath: string;
   isDir?: boolean;
   deleted?: boolean;
+  origin?: string;
 }
+
+interface ArashiWorkspace {
+  id: string;
+  branch: string;
+  agent: string;
+  synced: boolean;
+  repos: { name: string; status: string; path: string }[];
+}
+
+type AgentState = "BUSY" | "WAITING" | "IDLE";
+
+interface TmuxSession {
+  id: string;
+  agent: string;
+  task: string;
+  state: AgentState;
+  branch: string;
+  logs: string[];
+  waitingPrompt?: string;
+}
+
+const piExtensionsList = [
+  {
+    id: "ask-user",
+    name: "ask-user",
+    desc: "Structured clarifying questions before the agent guesses.",
+  },
+  {
+    id: "copy-code",
+    name: "copy-code",
+    desc: "One-keystroke clipboard copy for generated code blocks.",
+  },
+  {
+    id: "interactive-review",
+    name: "interactive-review",
+    desc: "Review diffs hunk-by-hunk inside the terminal loop.",
+  },
+  {
+    id: "vim-quit",
+    name: "vim-quit",
+    desc: "Exit cleanly with :q or :wq like muscle memory expects.",
+  },
+] as const;
+
+type PiExtensionId = (typeof piExtensionsList)[number]["id"];
 
 const initialOilEntries: OilEntry[] = [
   { id: "dir-app", initialPath: "app/", currentPath: "app/", isDir: true },
@@ -36,257 +93,6 @@ const initialOilEntries: OilEntry[] = [
     currentPath: "scripts/old-helper.js",
   },
 ];
-
-function OilCodeSpecimen() {
-  const [entries, setEntries] = useState<OilEntry[]>(initialOilEntries);
-  const [statusMessage, setStatusMessage] = useState(
-    "Edit any line like a text buffer, then write with :w.",
-  );
-  const [nextFileCount, setNextFileCount] = useState(1);
-
-  const operations = useMemo(() => {
-    const ops: { kind: "RENAME" | "CREATE" | "DELETE"; detail: string }[] = [];
-    for (const entry of entries) {
-      if (entry.deleted && entry.initialPath) {
-        ops.push({ kind: "DELETE", detail: entry.initialPath });
-      } else if (
-        !entry.deleted &&
-        !entry.initialPath &&
-        entry.currentPath.trim()
-      ) {
-        ops.push({ kind: "CREATE", detail: entry.currentPath.trim() });
-      } else if (
-        !entry.deleted &&
-        entry.initialPath &&
-        entry.currentPath.trim() !== entry.initialPath
-      ) {
-        ops.push({
-          kind: "RENAME",
-          detail: `${entry.initialPath} → ${entry.currentPath.trim()}`,
-        });
-      }
-    }
-    return ops;
-  }, [entries]);
-
-  const handleEdit = (id: string, value: string) => {
-    setEntries((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, currentPath: value } : item,
-      ),
-    );
-  };
-
-  const handleDelete = (id: string) => {
-    setEntries((prev) =>
-      prev
-        .map((item) => {
-          if (item.id !== id) return item;
-          if (!item.initialPath) return null;
-          return { ...item, deleted: !item.deleted };
-        })
-        .filter((item): item is OilEntry => item !== null),
-    );
-  };
-
-  const handleAddFile = () => {
-    const filename = `specs/feature-${nextFileCount}.md`;
-    setNextFileCount((count) => count + 1);
-    setEntries((prev) => [
-      ...prev,
-      {
-        id: `new-${Date.now()}-${Math.random()}`,
-        initialPath: "",
-        currentPath: filename,
-      },
-    ]);
-  };
-
-  const handleQuickRename = () => {
-    setEntries((prev) =>
-      prev.map((item) =>
-        item.id === "draft"
-          ? {
-              ...item,
-              currentPath: "content/architecture-spec.md",
-              deleted: false,
-            }
-          : item,
-      ),
-    );
-  };
-
-  const handleApply = () => {
-    if (operations.length === 0) {
-      setStatusMessage("No pending buffer changes to write.");
-      return;
-    }
-
-    const appliedCount = operations.length;
-    setEntries((prev) =>
-      prev
-        .filter((item) => !item.deleted && item.currentPath.trim() !== "")
-        .map((item) => ({
-          ...item,
-          initialPath: item.currentPath.trim(),
-          currentPath: item.currentPath.trim(),
-        })),
-    );
-    setStatusMessage(
-      `:w applied ${appliedCount} filesystem ${appliedCount === 1 ? "operation" : "operations"} cleanly.`,
-    );
-  };
-
-  const handleReset = () => {
-    setEntries(initialOilEntries);
-    setNextFileCount(1);
-    setStatusMessage("Buffer reset to initial directory listing.");
-  };
-
-  return (
-    <div className="space-y-5 font-mono text-xs">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#161614]/10 pb-3 dark:border-[#f2efe9]/10">
-        <span className="text-[#2b5c73] dark:text-[#7ab8c9]">
-          oil:///workspace/corwinmarsh.com/
-        </span>
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={handleQuickRename}
-            className="border border-[#161614]/15 px-2 py-0.5 text-[11px] text-[#161614] transition-colors hover:border-[#161614] dark:border-[#f2efe9]/15 dark:text-[#f2efe9] dark:hover:border-[#f2efe9]"
-          >
-            Rename draft
-          </button>
-          <button
-            type="button"
-            onClick={handleAddFile}
-            className="border border-[#161614]/15 px-2 py-0.5 text-[11px] text-[#161614] transition-colors hover:border-[#161614] dark:border-[#f2efe9]/15 dark:text-[#f2efe9] dark:hover:border-[#f2efe9]"
-          >
-            + New file
-          </button>
-          <button
-            type="button"
-            onClick={handleReset}
-            className="px-1.5 py-0.5 text-[11px] text-[#5c5b55] transition-colors hover:text-[#161614] dark:text-[#9a978e] dark:hover:text-[#f2efe9]"
-          >
-            Reset
-          </button>
-        </div>
-      </div>
-
-      <div className="divide-y divide-[#161614]/8 border-y border-[#161614]/10 dark:divide-[#f2efe9]/8 dark:border-[#f2efe9]/10">
-        {entries.map((entry, idx) => {
-          const isModified =
-            !entry.deleted &&
-            entry.initialPath !== "" &&
-            entry.currentPath.trim() !== entry.initialPath;
-          const isCreated = !entry.deleted && entry.initialPath === "";
-
-          return (
-            <div
-              key={entry.id}
-              className={`flex items-center gap-3 px-2 py-2 transition-colors ${
-                entry.deleted
-                  ? "bg-rose-900/[0.06] text-rose-700/70 line-through dark:bg-rose-400/10 dark:text-rose-300/70"
-                  : isCreated
-                    ? "bg-emerald-900/[0.06] dark:bg-emerald-400/10"
-                    : isModified
-                      ? "bg-amber-900/[0.06] dark:bg-amber-400/10"
-                      : ""
-              }`}
-            >
-              <span className="w-5 shrink-0 select-none text-right tabular-nums text-[#5c5b55]/60 dark:text-[#9a978e]/50">
-                {String(idx + 1).padStart(2, "0")}
-              </span>
-              <span className="w-6 shrink-0 text-[10px] text-[#5c5b55] dark:text-[#9a978e]">
-                {entry.isDir ? "dir" : "file"}
-              </span>
-              <input
-                type="text"
-                value={entry.currentPath}
-                disabled={entry.deleted}
-                aria-label={`Buffer line ${idx + 1}`}
-                onChange={(event) => handleEdit(entry.id, event.target.value)}
-                className="w-full min-w-0 bg-transparent text-[#161614] focus:outline-none disabled:cursor-not-allowed dark:text-[#f2efe9]"
-              />
-              <button
-                type="button"
-                onClick={() => handleDelete(entry.id)}
-                aria-label={
-                  entry.deleted
-                    ? `Restore ${entry.initialPath}`
-                    : `Mark ${entry.currentPath} for deletion`
-                }
-                className="shrink-0 px-1.5 text-[11px] text-[#5c5b55] hover:text-rose-700 dark:text-[#9a978e] dark:hover:text-rose-300"
-              >
-                {entry.deleted ? "undo" : "dd"}
-              </button>
-            </div>
-          );
-        })}
-      </div>
-
-      <div className="space-y-3">
-        <div className="flex items-center justify-between text-[11px] text-[#5c5b55] dark:text-[#9a978e]">
-          <span className="uppercase tracking-wider">
-            Pending Filesystem Plan
-          </span>
-          <span className="tabular-nums">
-            {operations.length} {operations.length === 1 ? "op" : "ops"}
-          </span>
-        </div>
-
-        {operations.length === 0 ? (
-          <p className="text-[#5c5b55] dark:text-[#9a978e]">{statusMessage}</p>
-        ) : (
-          <div className="space-y-1.5">
-            {operations.map((op) => (
-              <div
-                key={`${op.kind}-${op.detail}`}
-                className="flex items-baseline gap-2.5 border-l-2 border-[#2b5c73] pl-3 dark:border-[#7ab8c9]"
-              >
-                <span className="shrink-0 text-[10px] font-medium uppercase text-[#2b5c73] dark:text-[#7ab8c9]">
-                  {op.kind}
-                </span>
-                <span className="break-all text-[#161614] dark:text-[#f2efe9]">
-                  {op.detail}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
-
-        <div className="flex items-center justify-between gap-3 pt-1">
-          <span className="text-[11px] text-[#5c5b55] dark:text-[#9a978e]">
-            {operations.length > 0 ? "[modified]" : "[clean]"}
-          </span>
-          <button
-            type="button"
-            onClick={handleApply}
-            className="bg-[#161614] px-3.5 py-2 text-xs font-medium text-[#f7f5f0] transition-colors hover:bg-[#2b5c73] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2b5c73] dark:bg-[#f2efe9] dark:text-[#111110] dark:hover:bg-[#7ab8c9]"
-          >
-            :w — Apply{" "}
-            {operations.length > 0
-              ? `${operations.length} ${operations.length === 1 ? "change" : "changes"}`
-              : "buffer"}
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/*  2. Arashi — Multi-Repo Git Worktree Schematic                             */
-/* -------------------------------------------------------------------------- */
-
-interface ArashiWorkspace {
-  id: string;
-  branch: string;
-  agent: string;
-  synced: boolean;
-  repos: { name: string; status: string; path: string }[];
-}
 
 const initialArashiWorkspaces: ArashiWorkspace[] = [
   {
@@ -348,36 +154,189 @@ const initialArashiWorkspaces: ArashiWorkspace[] = [
   },
 ];
 
-function ArashiSpecimen() {
+const initialSessions: TmuxSession[] = [
+  {
+    id: "pi-0",
+    agent: "pi",
+    task: "design-system-tokens",
+    state: "BUSY",
+    branch: "feat/agent-sync",
+    logs: [
+      "[pi] reading specs/token-architecture.md",
+      "[pi] updated 4 semantic surface variables",
+      "[pi] running pnpm vitest run — 42/42 passing...",
+    ],
+  },
+  {
+    id: "codex-1",
+    agent: "codex",
+    task: "oauth-client-guardrails",
+    state: "WAITING",
+    branch: "feat/oauth-v2",
+    waitingPrompt:
+      "Ready to write lib/pkce-verifier.ts + tests. Approve diff to sync into oil.code?",
+    logs: [
+      "[codex] drafted PKCE verifier helper + unit tests",
+      "[codex] diff size: +68 / -12 lines (reviewable)",
+      "[codex] WAITING for human confirmation before commit",
+    ],
+  },
+  {
+    id: "opencode-2",
+    agent: "opencode",
+    task: "release-changelog",
+    state: "IDLE",
+    branch: "main",
+    logs: [
+      "[opencode] summarized 6 merged PRs since v1.4.0",
+      "[opencode] verified markdown links & formatting",
+      "[opencode] IDLE — ready for next prompt",
+    ],
+  },
+];
+
+interface DeveloperWorkbenchProps {
+  activeTool?: WorkbenchToolId;
+  onSelectTool?: (tool: WorkbenchToolId) => void;
+}
+
+export default function DeveloperWorkbench({
+  activeTool: controlledTool,
+  onSelectTool,
+}: DeveloperWorkbenchProps) {
+  const [internalTool, setInternalTool] = useState<WorkbenchToolId>("oil-code");
+  const activeTool = controlledTool ?? internalTool;
+
+  // Shared live state across all 4 tools so actions in one tool ripple into the others!
+  const [entries, setEntries] = useState<OilEntry[]>(initialOilEntries);
+  const [oilStatus, setOilStatus] = useState(
+    "Edit any line like a Vim buffer, then run :w to sync changes across the workspace.",
+  );
+  const [nextFileCount, setNextFileCount] = useState(1);
+
   const [workspaces, setWorkspaces] = useState<ArashiWorkspace[]>(
     initialArashiWorkspaces,
   );
-  const [activeId, setActiveId] = useState("agent-sync");
-  const [cliLog, setCliLog] = useState(
+  const [activeWorkspaceId, setActiveWorkspaceId] = useState("agent-sync");
+  const [arashiLog, setArashiLog] = useState(
     "$ arashi switch feat/agent-sync → 3 child repos aligned",
   );
 
-  const active = workspaces.find((ws) => ws.id === activeId) ?? workspaces[0];
+  const [sessions, setSessions] = useState<TmuxSession[]>(initialSessions);
+  const [activeSessionIndex, setActiveSessionIndex] = useState(1);
 
-  const handleSelect = (ws: ArashiWorkspace) => {
-    setActiveId(ws.id);
-    setCliLog(
-      `$ arashi switch ${ws.branch} → mounted ${ws.repos.length} coordinated worktrees`,
-    );
+  const [extensions, setExtensions] = useState<Record<PiExtensionId, boolean>>({
+    "ask-user": true,
+    "copy-code": true,
+    "interactive-review": true,
+    "vim-quit": true,
+  });
+
+  const [pipelineEvent, setPipelineEvent] = useState(
+    "Connected pipeline: actions in Arashi, tmux, pi, and oil.code share live workspace state.",
+  );
+
+  const selectTool = (tool: WorkbenchToolId) => {
+    setInternalTool(tool);
+    onSelectTool?.(tool);
   };
 
-  const handleAddWorkspace = () => {
-    const exists = workspaces.some((ws) => ws.id === "observatory");
-    if (exists) {
-      setActiveId("observatory");
-      setCliLog("$ arashi switch feat/observatory → already provisioned");
+  useEffect(() => {
+    const handler = (event: Event) => {
+      const custom = event as CustomEvent<WorkbenchToolId>;
+      if (custom.detail) {
+        setInternalTool(custom.detail);
+        onSelectTool?.(custom.detail);
+      }
+    };
+
+    window.addEventListener(WORKBENCH_SELECT_EVENT, handler);
+    return () => window.removeEventListener(WORKBENCH_SELECT_EVENT, handler);
+  }, [onSelectTool]);
+
+  /* --- Derived counts for the live pipeline strip --- */
+  const operations = useMemo(() => {
+    const ops: { kind: "RENAME" | "CREATE" | "DELETE"; detail: string }[] = [];
+    for (const entry of entries) {
+      if (entry.deleted && entry.initialPath) {
+        ops.push({ kind: "DELETE", detail: entry.initialPath });
+      } else if (
+        !entry.deleted &&
+        !entry.initialPath &&
+        entry.currentPath.trim()
+      ) {
+        ops.push({ kind: "CREATE", detail: entry.currentPath.trim() });
+      } else if (
+        !entry.deleted &&
+        entry.initialPath &&
+        entry.currentPath.trim() !== entry.initialPath
+      ) {
+        ops.push({
+          kind: "RENAME",
+          detail: `${entry.initialPath} → ${entry.currentPath.trim()}`,
+        });
+      }
+    }
+    return ops;
+  }, [entries]);
+
+  const waitingCount = sessions.filter((s) => s.state === "WAITING").length;
+  const activeExtCount = Object.values(extensions).filter(Boolean).length;
+  const activeWorkspace =
+    workspaces.find((ws) => ws.id === activeWorkspaceId) ?? workspaces[0];
+  const activeSession = sessions[activeSessionIndex] ?? sessions[0];
+
+  /* --- Cross-tool reactive actions --- */
+  const handleOilApply = () => {
+    if (operations.length === 0) {
+      setOilStatus("No pending buffer changes to write.");
       return;
     }
 
-    const next: ArashiWorkspace = {
+    const appliedCount = operations.length;
+    setEntries((prev) =>
+      prev
+        .filter((item) => !item.deleted && item.currentPath.trim() !== "")
+        .map((item) => ({
+          ...item,
+          initialPath: item.currentPath.trim(),
+          currentPath: item.currentPath.trim(),
+        })),
+    );
+    setOilStatus(
+      `:w applied ${appliedCount} filesystem ${appliedCount === 1 ? "operation" : "operations"} cleanly.`,
+    );
+    setWorkspaces((prev) =>
+      prev.map((ws) =>
+        ws.id === activeWorkspace.id
+          ? {
+              ...ws,
+              repos: ws.repos.map((repo, idx) =>
+                idx === 0
+                  ? { ...repo, status: `${appliedCount} oil.code ops written` }
+                  : repo,
+              ),
+            }
+          : ws,
+      ),
+    );
+    setPipelineEvent(
+      `oil.code → Arashi: wrote ${appliedCount} filesystem ${appliedCount === 1 ? "change" : "changes"} to ${activeWorkspace.branch}.`,
+    );
+  };
+
+  const handleArashiAdd = () => {
+    const exists = workspaces.some((ws) => ws.id === "observatory");
+    if (exists) {
+      setActiveWorkspaceId("observatory");
+      setArashiLog("$ arashi switch feat/observatory → already provisioned");
+      return;
+    }
+
+    const nextWs: ArashiWorkspace = {
       id: "observatory",
       branch: "feat/observatory",
-      agent: "new agent slot",
+      agent: "pi-session #3",
       synced: true,
       repos: [
         {
@@ -398,17 +357,50 @@ function ArashiSpecimen() {
       ],
     };
 
-    setWorkspaces((prev) => [...prev, next]);
-    setActiveId(next.id);
-    setCliLog(
-      "$ arashi add feat/observatory → created 3 synced repo worktrees",
+    setWorkspaces((prev) => [...prev, nextWs]);
+    setActiveWorkspaceId(nextWs.id);
+    setArashiLog(
+      "$ arashi add feat/observatory → spawned 3 synced worktrees + tmux agent",
+    );
+
+    // Ripple into tmux & oil.code!
+    setSessions((prev) => [
+      ...prev,
+      {
+        id: "pi-3",
+        agent: "pi",
+        task: "observatory-horizon",
+        state: "BUSY",
+        branch: "feat/observatory",
+        logs: [
+          "[pi] attached to Arashi worktree feat/observatory",
+          "[pi] scaffolding specs/observatory.md in buffer",
+          "[pi] BUSY — drafting interactive horizon layout",
+        ],
+      },
+    ]);
+    setEntries((prev) =>
+      prev.some((e) => e.currentPath === "specs/observatory.md")
+        ? prev
+        : [
+            ...prev,
+            {
+              id: "from-arashi",
+              initialPath: "specs/observatory.md",
+              currentPath: "specs/observatory.md",
+              origin: "arashi",
+            },
+          ],
+    );
+    setPipelineEvent(
+      "Arashi → tmux & oil.code: spawned feat/observatory worktrees, attached pi agent #3, and mounted specs/observatory.md.",
     );
   };
 
-  const handleSync = () => {
+  const handleArashiSync = () => {
     setWorkspaces((prev) =>
       prev.map((ws) =>
-        ws.id === active.id
+        ws.id === activeWorkspace.id
           ? {
               ...ws,
               synced: true,
@@ -423,156 +415,12 @@ function ArashiSpecimen() {
           : ws,
       ),
     );
-    setCliLog(
-      `$ arashi sync ${active.branch} → all child worktrees aligned with meta-repo`,
+    setArashiLog(
+      `$ arashi sync ${activeWorkspace.branch} → all child worktrees aligned`,
     );
   };
 
-  return (
-    <div className="space-y-5 font-mono text-xs">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#161614]/10 pb-3 dark:border-[#f2efe9]/10">
-        <div className="flex flex-wrap gap-1.5">
-          {workspaces.map((ws) => (
-            <button
-              key={ws.id}
-              type="button"
-              onClick={() => handleSelect(ws)}
-              className={`border px-2.5 py-1 text-[11px] transition-colors ${
-                ws.id === active.id
-                  ? "border-[#161614] bg-[#161614] text-[#f7f5f0] dark:border-[#f2efe9] dark:bg-[#f2efe9] dark:text-[#111110]"
-                  : "border-[#161614]/15 text-[#5c5b55] hover:border-[#161614] hover:text-[#161614] dark:border-[#f2efe9]/15 dark:text-[#9a978e] dark:hover:border-[#f2efe9] dark:hover:text-[#f2efe9]"
-              }`}
-            >
-              {ws.branch}
-            </button>
-          ))}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={handleAddWorkspace}
-            className="border border-[#2b5c73]/40 px-2.5 py-1 text-[11px] text-[#2b5c73] transition-colors hover:bg-[#2b5c73] hover:text-[#f7f5f0] dark:border-[#7ab8c9]/40 dark:text-[#7ab8c9] dark:hover:bg-[#7ab8c9] dark:hover:text-[#111110]"
-          >
-            arashi add feat/observatory
-          </button>
-          <button
-            type="button"
-            onClick={handleSync}
-            className="border border-[#161614]/15 px-2.5 py-1 text-[11px] text-[#161614] transition-colors hover:border-[#161614] dark:border-[#f2efe9]/15 dark:text-[#f2efe9] dark:hover:border-[#f2efe9]"
-          >
-            arashi sync
-          </button>
-        </div>
-      </div>
-
-      <div className="border-l-2 border-[#2b5c73] pl-4 dark:border-[#7ab8c9]">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <div>
-            <p className="text-[10px] uppercase tracking-wider text-[#5c5b55] dark:text-[#9a978e]">
-              Meta-Repo Root · {active.agent}
-            </p>
-            <p className="mt-0.5 text-sm font-medium text-[#161614] dark:text-[#f2efe9]">
-              workspace-context ({active.branch})
-            </p>
-          </div>
-          <span className="text-[11px] text-[#2b5c73] dark:text-[#7ab8c9]">
-            {active.synced ? "ALIGNED" : "NEEDS SYNC"}
-          </span>
-        </div>
-
-        <div className="mt-4 divide-y divide-[#161614]/8 border-t border-[#161614]/10 dark:divide-[#f2efe9]/8 dark:border-[#f2efe9]/10">
-          {active.repos.map((repo) => (
-            <div
-              key={repo.name}
-              className="flex flex-wrap items-baseline justify-between gap-2 py-2.5"
-            >
-              <div>
-                <p className="text-[#161614] dark:text-[#f2efe9]">
-                  ├─ {repo.name}
-                </p>
-                <p className="pl-5 text-[11px] text-[#5c5b55] dark:text-[#9a978e]">
-                  {repo.path}
-                </p>
-              </div>
-              <span className="text-[11px] text-[#5c5b55] dark:text-[#9a978e]">
-                {repo.status}
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <p className="border-t border-[#161614]/10 pt-3 text-[11px] text-[#2b5c73] dark:border-[#f2efe9]/10 dark:text-[#7ab8c9]">
-        {cliLog}
-      </p>
-    </div>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/*  3. coding-agents-tmux — Session Matrix Specimen                           */
-/* -------------------------------------------------------------------------- */
-
-type AgentState = "BUSY" | "WAITING" | "IDLE";
-
-interface TmuxSession {
-  id: string;
-  agent: string;
-  task: string;
-  state: AgentState;
-  branch: string;
-  logs: string[];
-  waitingPrompt?: string;
-}
-
-const initialSessions: TmuxSession[] = [
-  {
-    id: "pi-0",
-    agent: "pi",
-    task: "design-system-tokens",
-    state: "BUSY",
-    branch: "feat/tokens-v3",
-    logs: [
-      "[pi] reading specs/token-architecture.md",
-      "[pi] updated 4 semantic surface variables",
-      "[pi] running pnpm vitest run — 42/42 passing...",
-    ],
-  },
-  {
-    id: "codex-1",
-    agent: "codex",
-    task: "oauth-client-guardrails",
-    state: "WAITING",
-    branch: "feat/oauth-pkce",
-    waitingPrompt:
-      "Ready to write 2 files (pkce.ts, pkce.test.ts). Approve human-in-the-loop diff?",
-    logs: [
-      "[codex] drafted PKCE verifier helper + unit tests",
-      "[codex] diff size: +68 / -12 lines (reviewable)",
-      "[codex] WAITING for human confirmation before commit",
-    ],
-  },
-  {
-    id: "opencode-2",
-    agent: "opencode",
-    task: "release-changelog",
-    state: "IDLE",
-    branch: "chore/release-notes",
-    logs: [
-      "[opencode] summarized 6 merged PRs since v1.4.0",
-      "[opencode] verified markdown links & formatting",
-      "[opencode] IDLE — ready for next prompt",
-    ],
-  },
-];
-
-function TmuxSpecimen() {
-  const [sessions, setSessions] = useState<TmuxSession[]>(initialSessions);
-  const [activeIndex, setActiveIndex] = useState(1);
-
-  const activeSession = sessions[activeIndex] ?? sessions[0];
-
-  const handleApprove = () => {
+  const handleApproveDiff = () => {
     setSessions((prev) =>
       prev.map((session) =>
         session.id === activeSession.id
@@ -584,280 +432,576 @@ function TmuxSpecimen() {
                 ...session.logs,
                 "[human] approved diff [y]",
                 "[codex] applied changes & verified 14/14 tests ✓",
-                "[codex] IDLE — ready for PR review",
+                "[codex] synced lib/pkce-verifier.ts to oil.code buffer",
               ],
             }
           : session,
       ),
     );
+
+    // Ripple approved file directly into oil.code buffer!
+    setEntries((prev) =>
+      prev.some((e) => e.currentPath === "lib/pkce-verifier.ts")
+        ? prev
+        : [
+            ...prev,
+            {
+              id: "from-codex",
+              initialPath: "lib/pkce-verifier.ts",
+              currentPath: "lib/pkce-verifier.ts",
+              origin: "codex",
+            },
+          ],
+    );
+    setPipelineEvent(
+      "tmux → oil.code: approved codex diff and synced lib/pkce-verifier.ts into the live file buffer.",
+    );
   };
 
-  const handleReset = () => {
+  const handleResetAll = () => {
+    setEntries(initialOilEntries);
+    setNextFileCount(1);
+    setOilStatus("Buffer reset to initial workspace listing.");
+    setWorkspaces(initialArashiWorkspaces);
+    setActiveWorkspaceId("agent-sync");
     setSessions(initialSessions);
-    setActiveIndex(1);
+    setActiveSessionIndex(1);
+    setPipelineEvent("Pipeline reset to initial state.");
   };
 
-  return (
-    <div className="space-y-4 font-mono text-xs">
-      <div className="divide-y divide-[#161614]/8 border-y border-[#161614]/10 dark:divide-[#f2efe9]/8 dark:border-[#f2efe9]/10">
-        {sessions.map((session, idx) => {
-          const selected = idx === activeIndex;
-          return (
-            <button
-              key={session.id}
-              type="button"
-              onClick={() => setActiveIndex(idx)}
-              className={`flex w-full items-center justify-between gap-3 px-2.5 py-2.5 text-left transition-colors ${
-                selected
-                  ? "bg-[#2b5c73]/10 text-[#161614] dark:bg-[#7ab8c9]/12 dark:text-[#f2efe9]"
-                  : "text-[#5c5b55] hover:text-[#161614] dark:text-[#9a978e] dark:hover:text-[#f2efe9]"
-              }`}
-            >
-              <span>
-                {idx}:{session.agent} · {session.task}
-              </span>
-              <span
-                className={`text-[10px] font-medium ${
-                  session.state === "WAITING"
-                    ? "text-amber-700 dark:text-amber-300"
-                    : session.state === "BUSY"
-                      ? "text-[#2b5c73] dark:text-[#7ab8c9]"
-                      : "text-emerald-700 dark:text-emerald-300"
-                }`}
-              >
-                {session.state}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="space-y-1.5 border-l-2 border-[#161614]/20 pl-3.5 text-[#161614] dark:border-[#f2efe9]/20 dark:text-[#f2efe9]">
-        {activeSession.logs.map((line) => (
-          <p key={line} className="leading-relaxed">
-            {line}
-          </p>
-        ))}
-      </div>
-
-      {activeSession.waitingPrompt ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 border border-amber-700/30 bg-amber-900/[0.06] p-3 dark:border-amber-300/30 dark:bg-amber-400/10">
-          <p className="text-[#161614] dark:text-[#f2efe9]">
-            {activeSession.waitingPrompt}
-          </p>
-          <button
-            type="button"
-            onClick={handleApprove}
-            className="bg-[#161614] px-3 py-1.5 text-xs font-medium text-[#f7f5f0] transition-colors hover:bg-[#2b5c73] dark:bg-[#f2efe9] dark:text-[#111110] dark:hover:bg-[#7ab8c9]"
-          >
-            Approve diff [y]
-          </button>
-        </div>
-      ) : (
-        <div className="flex justify-end">
-          <button
-            type="button"
-            onClick={handleReset}
-            className="text-[11px] text-[#5c5b55] underline underline-offset-4 hover:text-[#161614] dark:text-[#9a978e] dark:hover:text-[#f2efe9]"
-          >
-            Reset session demo
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/*  4. pi-extensions — Tactile Switchboard Specimen                           */
-/* -------------------------------------------------------------------------- */
-
-const piExtensionsList = [
-  {
-    id: "ask-user",
-    name: "ask-user",
-    desc: "Structured clarifying questions before the agent guesses.",
-  },
-  {
-    id: "copy-code",
-    name: "copy-code",
-    desc: "One-keystroke clipboard copy for generated code blocks.",
-  },
-  {
-    id: "interactive-review",
-    name: "interactive-review",
-    desc: "Review diffs hunk-by-hunk inside the terminal loop.",
-  },
-  {
-    id: "vim-quit",
-    name: "vim-quit",
-    desc: "Exit cleanly with :q or :wq like muscle memory expects.",
-  },
-] as const;
-
-type PiExtensionId = (typeof piExtensionsList)[number]["id"];
-
-function PiExtensionsSpecimen() {
-  const [enabled, setEnabled] = useState<Record<PiExtensionId, boolean>>({
-    "ask-user": true,
-    "copy-code": true,
-    "interactive-review": true,
-    "vim-quit": true,
-  });
-
-  const toggle = (id: PiExtensionId) => {
-    setEnabled((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
-
-  const activeCount = Object.values(enabled).filter(Boolean).length;
-
-  return (
-    <div className="space-y-5 font-mono text-xs">
-      <div className="divide-y divide-[#161614]/8 border-y border-[#161614]/10 dark:divide-[#f2efe9]/8 dark:border-[#f2efe9]/10">
-        {piExtensionsList.map((ext) => {
-          const isOn = enabled[ext.id];
-          return (
-            <button
-              key={ext.id}
-              type="button"
-              role="switch"
-              aria-checked={isOn}
-              onClick={() => toggle(ext.id)}
-              className="flex w-full items-start justify-between gap-4 py-2.5 text-left transition-colors hover:bg-[#161614]/[0.02] dark:hover:bg-[#f2efe9]/[0.03]"
-            >
-              <div>
-                <p className="font-medium text-[#161614] dark:text-[#f2efe9]">
-                  {ext.name}
-                </p>
-                <p className="mt-0.5 text-[11px] text-[#5c5b55] dark:text-[#9a978e]">
-                  {ext.desc}
-                </p>
-              </div>
-              <span
-                className={`mt-0.5 shrink-0 border px-2 py-0.5 text-[10px] ${
-                  isOn
-                    ? "border-[#161614] bg-[#161614] text-[#f7f5f0] dark:border-[#f2efe9] dark:bg-[#f2efe9] dark:text-[#111110]"
-                    : "border-[#161614]/20 text-[#5c5b55] dark:border-[#f2efe9]/20 dark:text-[#9a978e]"
-                }`}
-              >
-                {isOn ? "ON" : "OFF"}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="space-y-2 border-l-2 border-[#2b5c73] pl-3.5 text-[11px] dark:border-[#7ab8c9]">
-        <p className="text-[#5c5b55] dark:text-[#9a978e]">
-          pi session ({activeCount}/4 extensions active)
-        </p>
-        {enabled["ask-user"] ? (
-          <p className="text-[#161614] dark:text-[#f2efe9]">
-            ? Preserve existing cache headers on the updated route? [Y/n]
-          </p>
-        ) : null}
-        {enabled["copy-code"] ? (
-          <p className="text-[#2b5c73] dark:text-[#7ab8c9]">
-            [y] copy code block available on assistant snippets
-          </p>
-        ) : null}
-        {enabled["interactive-review"] ? (
-          <p className="text-[#161614] dark:text-[#f2efe9]">
-            review hunk +1/-0 → [a] accept · [e] edit · [r] reject
-          </p>
-        ) : null}
-        <p className="text-[#5c5b55] dark:text-[#9a978e]">
-          {enabled["vim-quit"]
-            ? "exit: :q / :wq enabled"
-            : "exit: Ctrl+C standard"}
-        </p>
-      </div>
-    </div>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Specimen Shell                                                            */
-/* -------------------------------------------------------------------------- */
-
-const specimenTabs: { id: WorkbenchToolId; label: string }[] = [
-  { id: "oil-code", label: "oil.code" },
-  { id: "arashi", label: "Arashi" },
-  { id: "tmux", label: "coding-agents-tmux" },
-  { id: "pi", label: "pi-extensions" },
-];
-
-interface DeveloperWorkbenchProps {
-  activeTool?: WorkbenchToolId;
-  onSelectTool?: (tool: WorkbenchToolId) => void;
-}
-
-export default function DeveloperWorkbench({
-  activeTool: controlledTool,
-  onSelectTool,
-}: DeveloperWorkbenchProps) {
-  const [internalTool, setInternalTool] = useState<WorkbenchToolId>("oil-code");
-  const activeTool = controlledTool ?? internalTool;
-
-  const selectTool = (tool: WorkbenchToolId) => {
-    setInternalTool(tool);
-    onSelectTool?.(tool);
-  };
-
-  useEffect(() => {
-    const handler = (event: Event) => {
-      const custom = event as CustomEvent<WorkbenchToolId>;
-      if (custom.detail) {
-        setInternalTool(custom.detail);
-        onSelectTool?.(custom.detail);
-      }
-    };
-
-    window.addEventListener(WORKBENCH_SELECT_EVENT, handler);
-    return () => window.removeEventListener(WORKBENCH_SELECT_EVENT, handler);
-  }, [onSelectTool]);
+  const pipelineNodes: {
+    id: WorkbenchToolId;
+    label: string;
+    metric: string;
+    icon: typeof Terminal;
+  }[] = [
+    {
+      id: "oil-code",
+      label: "oil.code",
+      metric:
+        operations.length > 0
+          ? `${operations.length} pending`
+          : `${entries.length} paths`,
+      icon: Terminal,
+    },
+    {
+      id: "arashi",
+      label: "Arashi",
+      metric: `${workspaces.length} trees`,
+      icon: GitBranch,
+    },
+    {
+      id: "tmux",
+      label: "coding-agents-tmux",
+      metric:
+        waitingCount > 0
+          ? `${waitingCount} waiting`
+          : `${sessions.length} live`,
+      icon: Layers,
+    },
+    {
+      id: "pi",
+      label: "pi-extensions",
+      metric: `${activeExtCount}/4 on`,
+      icon: Sparkles,
+    },
+  ];
 
   return (
     <div
       id="workbench"
-      className="border border-[#161614]/15 bg-[#f0ede6]/65 dark:border-[#f2efe9]/15 dark:bg-[#171715]"
+      className="overflow-hidden rounded-3xl border border-slate-900/12 bg-white shadow-xl shadow-slate-950/5 dark:border-white/12 dark:bg-[#101824] dark:shadow-black/40"
     >
-      <div className="flex items-center justify-between border-b border-[#161614]/12 px-5 py-3 font-mono text-[11px] text-[#5c5b55] dark:border-[#f2efe9]/12 dark:text-[#9a978e]">
-        <span>Interactive specimen</span>
-        <span>Try it live</span>
+      {/* Interactive 4-stage Connected Pipeline Bar */}
+      <div className="border-b border-slate-900/10 bg-[#f9f8f5] px-4 py-4 sm:px-6 dark:border-white/10 dark:bg-[#0d141f]">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <p className="font-mono text-xs text-slate-600 dark:text-slate-300">
+            <span className="font-semibold text-[#24597a] dark:text-[#7ab8c9]">
+              Connected Workflow
+            </span>{" "}
+            · {pipelineEvent}
+          </p>
+          <button
+            type="button"
+            onClick={handleResetAll}
+            className="inline-flex items-center gap-1 font-mono text-[11px] text-slate-500 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+          >
+            <RotateCcw aria-hidden="true" className="h-3 w-3" />
+            Reset pipeline
+          </button>
+        </div>
+
+        <div
+          role="tablist"
+          aria-label="Interactive developer tool simulators"
+          className="grid grid-cols-2 gap-2 lg:grid-cols-4"
+        >
+          {pipelineNodes.map((node) => {
+            const Icon = node.icon;
+            const isSelected = node.id === activeTool;
+            return (
+              <button
+                key={node.id}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => selectTool(node.id)}
+                className={`flex items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#24597a] ${
+                  isSelected
+                    ? "border-[#24597a] bg-[#24597a] text-white shadow-sm dark:border-[#7ab8c9] dark:bg-[#7ab8c9] dark:text-[#0b1018]"
+                    : "border-slate-900/10 bg-white text-slate-700 hover:border-[#24597a]/50 dark:border-white/10 dark:bg-[#131d2b] dark:text-slate-200 dark:hover:border-[#7ab8c9]/50"
+                }`}
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  <Icon aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate font-mono text-xs font-medium">
+                    {node.label}
+                  </span>
+                </span>
+                <span
+                  className={`shrink-0 font-mono text-[10px] ${
+                    isSelected
+                      ? "text-white/85 dark:text-[#0b1018]/80"
+                      : "text-slate-500 dark:text-slate-400"
+                  }`}
+                >
+                  {node.metric}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      <div
-        role="tablist"
-        aria-label="Interactive developer tool simulators"
-        className="flex gap-5 overflow-x-auto border-b border-[#161614]/12 px-5 dark:border-[#f2efe9]/12"
-      >
-        {specimenTabs.map((tab) => {
-          const isSelected = tab.id === activeTool;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={isSelected}
-              onClick={() => selectTool(tab.id)}
-              className={`shrink-0 border-b-2 py-3 font-mono text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2b5c73] ${
-                isSelected
-                  ? "border-[#161614] font-medium text-[#161614] dark:border-[#f2efe9] dark:text-[#f2efe9]"
-                  : "border-transparent text-[#5c5b55] hover:text-[#161614] dark:text-[#9a978e] dark:hover:text-[#f2efe9]"
-              }`}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
-      </div>
-
+      {/* Stage Workspace Panel (Dual-pane at md / opened foldable!) */}
       <div role="tabpanel" className="p-5 sm:p-6">
-        {activeTool === "oil-code" ? <OilCodeSpecimen /> : null}
-        {activeTool === "arashi" ? <ArashiSpecimen /> : null}
-        {activeTool === "tmux" ? <TmuxSpecimen /> : null}
-        {activeTool === "pi" ? <PiExtensionsSpecimen /> : null}
+        {activeTool === "oil-code" ? (
+          <div className="grid gap-6 font-mono text-xs md:grid-cols-12">
+            <div className="space-y-3 md:col-span-7">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-900/10 pb-3 dark:border-white/10">
+                <span className="font-medium text-[#24597a] dark:text-[#7ab8c9]">
+                  oil:///workspace/corwinmarsh.com/
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setEntries((prev) =>
+                        prev.map((item) =>
+                          item.id === "draft"
+                            ? {
+                                ...item,
+                                currentPath: "content/architecture-spec.md",
+                                deleted: false,
+                              }
+                            : item,
+                        ),
+                      )
+                    }
+                    className="rounded-lg border border-slate-900/15 px-2.5 py-1 text-[11px] text-slate-800 transition-colors hover:border-[#24597a] dark:border-white/15 dark:text-slate-200 dark:hover:border-[#7ab8c9]"
+                  >
+                    Rename draft
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const filename = `specs/feature-${nextFileCount}.md`;
+                      setNextFileCount((c) => c + 1);
+                      setEntries((prev) => [
+                        ...prev,
+                        {
+                          id: `new-${Date.now()}-${Math.random()}`,
+                          initialPath: "",
+                          currentPath: filename,
+                        },
+                      ]);
+                    }}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-900/15 px-2.5 py-1 text-[11px] text-slate-800 transition-colors hover:border-[#24597a] dark:border-white/15 dark:text-slate-200 dark:hover:border-[#7ab8c9]"
+                  >
+                    <Plus aria-hidden="true" className="h-3 w-3" />
+                    New file
+                  </button>
+                </div>
+              </div>
+
+              <div className="divide-y divide-slate-900/8 rounded-2xl border border-slate-900/10 bg-[#f9f8f5] dark:divide-white/8 dark:border-white/10 dark:bg-[#0b1018]">
+                {entries.map((entry, idx) => {
+                  const isModified =
+                    !entry.deleted &&
+                    entry.initialPath !== "" &&
+                    entry.currentPath.trim() !== entry.initialPath;
+                  const isCreated = !entry.deleted && entry.initialPath === "";
+                  return (
+                    <div
+                      key={entry.id}
+                      className={`flex items-center gap-2.5 px-3 py-2 ${
+                        entry.deleted
+                          ? "bg-rose-500/10 text-rose-700/70 line-through dark:text-rose-300/70"
+                          : isCreated
+                            ? "bg-emerald-500/10"
+                            : isModified
+                              ? "bg-amber-500/10"
+                              : ""
+                      }`}
+                    >
+                      <span className="w-5 shrink-0 select-none text-right tabular-nums text-slate-400">
+                        {String(idx + 1).padStart(2, "0")}
+                      </span>
+                      <input
+                        type="text"
+                        value={entry.currentPath}
+                        disabled={entry.deleted}
+                        aria-label={`Buffer line ${idx + 1}`}
+                        onChange={(event) =>
+                          setEntries((prev) =>
+                            prev.map((item) =>
+                              item.id === entry.id
+                                ? { ...item, currentPath: event.target.value }
+                                : item,
+                            ),
+                          )
+                        }
+                        className="w-full min-w-0 bg-transparent text-slate-900 focus:outline-none disabled:cursor-not-allowed dark:text-slate-100"
+                      />
+                      {entry.origin ? (
+                        <span className="shrink-0 rounded-full bg-[#24597a]/15 px-2 py-0.5 text-[10px] text-[#24597a] dark:bg-[#7ab8c9]/20 dark:text-[#7ab8c9]">
+                          via {entry.origin}
+                        </span>
+                      ) : null}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setEntries((prev) =>
+                            prev
+                              .map((item) => {
+                                if (item.id !== entry.id) return item;
+                                if (!item.initialPath) return null;
+                                return { ...item, deleted: !item.deleted };
+                              })
+                              .filter(
+                                (item): item is OilEntry => item !== null,
+                              ),
+                          )
+                        }
+                        aria-label={
+                          entry.deleted
+                            ? `Restore ${entry.initialPath}`
+                            : `Mark ${entry.currentPath} for deletion`
+                        }
+                        className="shrink-0 px-1 text-[11px] text-slate-400 hover:text-rose-600 dark:hover:text-rose-300"
+                      >
+                        {entry.deleted ? "undo" : "dd"}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                {oilStatus}
+              </p>
+            </div>
+
+            <div className="flex flex-col justify-between rounded-2xl border border-slate-900/10 bg-[#f9f8f5] p-4 md:col-span-5 dark:border-white/10 dark:bg-[#0b1018]">
+              <div>
+                <div className="mb-3 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                  <span className="font-semibold uppercase tracking-wider">
+                    Pending Filesystem Plan
+                  </span>
+                  <span>
+                    {operations.length} {operations.length === 1 ? "op" : "ops"}
+                  </span>
+                </div>
+                {operations.length === 0 ? (
+                  <p className="leading-relaxed text-slate-500 dark:text-slate-400">
+                    Buffer matches disk. Rename a line, add a file, or approve
+                    the waiting diff in{" "}
+                    <button
+                      type="button"
+                      onClick={() => selectTool("tmux")}
+                      className="text-[#24597a] underline underline-offset-2 dark:text-[#7ab8c9]"
+                    >
+                      coding-agents-tmux
+                    </button>{" "}
+                    to watch new files arrive here.
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {operations.map((op) => (
+                      <div
+                        key={`${op.kind}-${op.detail}`}
+                        className="flex items-start gap-2 rounded-lg border border-slate-900/10 bg-white px-2.5 py-2 dark:border-white/10 dark:bg-[#131d2b]"
+                      >
+                        <span className="shrink-0 font-semibold text-[#24597a] dark:text-[#7ab8c9]">
+                          {op.kind}
+                        </span>
+                        <span className="break-all text-slate-800 dark:text-slate-200">
+                          {op.detail}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={handleOilApply}
+                className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#11161f] px-4 py-2.5 text-xs font-medium text-white transition-colors hover:bg-[#24597a] dark:bg-white dark:text-[#0b1018] dark:hover:bg-[#f6cba0]"
+              >
+                <Check aria-hidden="true" className="h-3.5 w-3.5" />
+                :w — Apply{" "}
+                {operations.length > 0
+                  ? `${operations.length} ${operations.length === 1 ? "change" : "changes"}`
+                  : "buffer"}
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+        {activeTool === "arashi" ? (
+          <div className="space-y-4 font-mono text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap gap-1.5">
+                {workspaces.map((ws) => (
+                  <button
+                    key={ws.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveWorkspaceId(ws.id);
+                      setArashiLog(
+                        `$ arashi switch ${ws.branch} → mounted ${ws.repos.length} coordinated worktrees`,
+                      );
+                    }}
+                    className={`rounded-xl border px-3 py-1.5 text-[11px] transition-colors ${
+                      ws.id === activeWorkspace.id
+                        ? "border-[#24597a] bg-[#24597a] text-white dark:border-[#7ab8c9] dark:bg-[#7ab8c9] dark:text-[#0b1018]"
+                        : "border-slate-900/15 text-slate-700 hover:border-[#24597a] dark:border-white/15 dark:text-slate-300"
+                    }`}
+                  >
+                    {ws.branch}
+                  </button>
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={handleArashiAdd}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#11161f] px-3 py-1.5 text-[11px] font-medium text-white transition-colors hover:bg-[#24597a] dark:bg-white dark:text-[#0b1018] dark:hover:bg-[#f6cba0]"
+                >
+                  <Plus aria-hidden="true" className="h-3.5 w-3.5" />
+                  arashi add feat/observatory
+                </button>
+                <button
+                  type="button"
+                  onClick={handleArashiSync}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-900/15 px-3 py-1.5 text-[11px] text-slate-700 transition-colors hover:border-[#24597a] dark:border-white/15 dark:text-slate-200"
+                >
+                  <RefreshCw aria-hidden="true" className="h-3 w-3" />
+                  arashi sync
+                </button>
+              </div>
+            </div>
+
+            <div className="grid gap-4 rounded-2xl border border-slate-900/10 bg-[#f9f8f5] p-4 md:grid-cols-12 md:items-center dark:border-white/10 dark:bg-[#0b1018]">
+              <div className="rounded-xl border border-[#24597a]/30 bg-white p-4 md:col-span-4 dark:border-[#7ab8c9]/30 dark:bg-[#131d2b]">
+                <p className="text-[10px] uppercase tracking-wider text-[#24597a] dark:text-[#7ab8c9]">
+                  Meta-Repo · {activeWorkspace.agent}
+                </p>
+                <p className="mt-1 text-sm font-semibold text-slate-950 dark:text-white">
+                  {activeWorkspace.branch}
+                </p>
+                <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
+                  {activeWorkspace.synced
+                    ? "All child repos aligned"
+                    : "Rebase recommended"}
+                </p>
+              </div>
+
+              <div className="space-y-2 md:col-span-8">
+                {activeWorkspace.repos.map((repo) => (
+                  <div
+                    key={repo.name}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-900/10 bg-white px-3.5 py-2.5 dark:border-white/10 dark:bg-[#131d2b]"
+                  >
+                    <div>
+                      <p className="font-semibold text-slate-900 dark:text-white">
+                        {repo.name}
+                      </p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        {repo.path}
+                      </p>
+                    </div>
+                    <span className="rounded-full bg-[#24597a]/10 px-2.5 py-0.5 text-[11px] text-[#24597a] dark:bg-[#7ab8c9]/15 dark:text-[#7ab8c9]">
+                      {repo.status}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <p className="text-[11px] text-[#24597a] dark:text-[#7ab8c9]">
+              {arashiLog}
+            </p>
+          </div>
+        ) : null}
+
+        {activeTool === "tmux" ? (
+          <div className="grid gap-5 font-mono text-xs md:grid-cols-12">
+            <div className="space-y-2 md:col-span-5">
+              {sessions.map((session, idx) => (
+                <button
+                  key={session.id}
+                  type="button"
+                  onClick={() => setActiveSessionIndex(idx)}
+                  className={`flex w-full items-center justify-between gap-3 rounded-2xl border px-3.5 py-3 text-left transition-colors ${
+                    idx === activeSessionIndex
+                      ? "border-[#24597a] bg-[#24597a]/10 text-slate-950 dark:border-[#7ab8c9] dark:bg-[#7ab8c9]/15 dark:text-white"
+                      : "border-slate-900/10 bg-[#f9f8f5] text-slate-700 hover:border-slate-900/25 dark:border-white/10 dark:bg-[#0b1018] dark:text-slate-300"
+                  }`}
+                >
+                  <div>
+                    <p className="font-semibold">
+                      {idx}:{session.agent} · {session.task}
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                      {session.branch}
+                    </p>
+                  </div>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                      session.state === "WAITING"
+                        ? "bg-amber-500/20 text-amber-800 dark:text-amber-300"
+                        : session.state === "BUSY"
+                          ? "bg-sky-500/20 text-sky-800 dark:text-sky-300"
+                          : "bg-emerald-500/20 text-emerald-800 dark:text-emerald-300"
+                    }`}
+                  >
+                    {session.state}
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-col justify-between rounded-2xl border border-slate-900/10 bg-[#f9f8f5] p-4 md:col-span-7 dark:border-white/10 dark:bg-[#0b1018]">
+              <div className="space-y-1.5">
+                <div className="mb-2 flex items-center justify-between border-b border-slate-900/10 pb-2 text-[11px] text-slate-500 dark:border-white/10 dark:text-slate-400">
+                  <span>
+                    pane :: {activeSession.agent} ({activeSession.branch})
+                  </span>
+                  <span>{activeExtCount} pi-ext active</span>
+                </div>
+                {activeSession.logs.map((line) => (
+                  <p
+                    key={line}
+                    className="leading-relaxed text-slate-800 dark:text-slate-200"
+                  >
+                    {line}
+                  </p>
+                ))}
+              </div>
+
+              {activeSession.waitingPrompt ? (
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3">
+                  <p className="text-slate-900 dark:text-amber-100">
+                    {activeSession.waitingPrompt}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleApproveDiff}
+                    className="rounded-xl bg-[#11161f] px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-[#24597a] dark:bg-amber-300 dark:text-[#0b1018] dark:hover:bg-amber-200"
+                  >
+                    Approve diff [y]
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => selectTool("oil-code")}
+                  className="mt-4 inline-flex items-center gap-1.5 self-end text-[11px] text-[#24597a] hover:underline dark:text-[#7ab8c9]"
+                >
+                  Inspect synced buffer in oil.code
+                  <ArrowRight aria-hidden="true" className="h-3 w-3" />
+                </button>
+              )}
+            </div>
+          </div>
+        ) : null}
+
+        {activeTool === "pi" ? (
+          <div className="grid gap-5 font-mono text-xs md:grid-cols-12">
+            <div className="space-y-2 md:col-span-6">
+              {piExtensionsList.map((ext) => {
+                const isOn = extensions[ext.id];
+                return (
+                  <button
+                    key={ext.id}
+                    type="button"
+                    role="switch"
+                    aria-checked={isOn}
+                    onClick={() =>
+                      setExtensions((prev) => ({
+                        ...prev,
+                        [ext.id]: !prev[ext.id],
+                      }))
+                    }
+                    className={`flex w-full items-start justify-between gap-3 rounded-2xl border p-3 text-left transition-colors ${
+                      isOn
+                        ? "border-[#24597a]/60 bg-[#24597a]/8 dark:border-[#7ab8c9]/60 dark:bg-[#7ab8c9]/10"
+                        : "border-slate-900/10 bg-[#f9f8f5] dark:border-white/10 dark:bg-[#0b1018]"
+                    }`}
+                  >
+                    <div>
+                      <p className="font-semibold text-slate-950 dark:text-white">
+                        {ext.name}
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                        {ext.desc}
+                      </p>
+                    </div>
+                    <span
+                      className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
+                        isOn
+                          ? "bg-[#24597a] text-white dark:bg-[#7ab8c9] dark:text-[#0b1018]"
+                          : "bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-400"
+                      }`}
+                    >
+                      {isOn ? "ON" : "OFF"}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-col justify-between rounded-2xl border border-slate-900/10 bg-[#f9f8f5] p-4 md:col-span-6 dark:border-white/10 dark:bg-[#0b1018]">
+              <div className="space-y-2.5">
+                <p className="border-b border-slate-900/10 pb-2 text-[11px] text-slate-500 dark:border-white/10 dark:text-slate-400">
+                  pi session ({activeExtCount}/4 extensions active)
+                </p>
+                {extensions["ask-user"] ? (
+                  <p className="rounded-xl border border-[#24597a]/25 bg-white p-3 text-slate-800 dark:border-[#7ab8c9]/25 dark:bg-[#131d2b] dark:text-slate-200">
+                    ? Preserve existing cache headers on the updated route?
+                    [Y/n]
+                  </p>
+                ) : null}
+                {extensions["copy-code"] ? (
+                  <p className="text-[#24597a] dark:text-[#7ab8c9]">
+                    [y] copy-code shortcut ready on generated blocks
+                  </p>
+                ) : null}
+                {extensions["interactive-review"] ? (
+                  <p className="text-emerald-700 dark:text-emerald-300">
+                    interactive-review :: [a] accept · [e] edit · [r] reject
+                  </p>
+                ) : null}
+              </div>
+              <p className="mt-4 border-t border-slate-900/10 pt-2.5 text-[11px] text-slate-500 dark:border-white/10 dark:text-slate-400">
+                {extensions["vim-quit"]
+                  ? "vim-quit enabled — :q / :wq ready"
+                  : "standard exit (Ctrl+C)"}
+              </p>
+            </div>
+          </div>
+        ) : null}
       </div>
     </div>
   );
