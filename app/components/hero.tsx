@@ -89,7 +89,7 @@ export default function Hero() {
           <i />
         </div>
       </div>
-      <div className="home-intro home-width">
+      <div className="home-intro site-width">
         <Location />
         <h1 id="hero-title">
           <span data-motion-entrance="">{publicProfile.name}</span>
@@ -105,7 +105,7 @@ export default function Hero() {
           </a>
         </div>
       </div>
-      <div className="hero-bottom home-width">
+      <div className="hero-bottom site-width">
         <div className="home-social">
           <a href={publicProfile.links.github} aria-label="GitHub">
             <FontAwesomeIcon icon={faGithub} />

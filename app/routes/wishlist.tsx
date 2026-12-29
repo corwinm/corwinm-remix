@@ -1,3 +1,5 @@
+import { ArrowUpRight } from "lucide-react";
+import PageBanner from "~/components/page-banner";
 import { faAmazon } from "@fortawesome/free-brands-svg-icons";
 import { faHome, faShare } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -5,7 +7,6 @@ import { useSyncExternalStore } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { type MetaFunction } from "react-router";
 import { ProfileLink } from "~/components/profile-link";
-import ProfileSection from "~/components/profile-section";
 import { buildMeta, getOriginFromMatches } from "~/lib/seo";
 
 export function headers() {
@@ -24,13 +25,6 @@ export const meta: MetaFunction = ({ matches }) => [
     noIndex: true,
   }),
 ];
-
-export const loader = async () => {
-  return {
-    title: "Wishlists",
-    path: "/wishlist",
-  };
-};
 
 const wishLists = [
   {
@@ -95,80 +89,67 @@ export default function Wishlist() {
     () => false,
   );
   return (
-    <div className="lg:w-[56rem]">
-      <ProfileSection>
-        <div className="text-center mb-8">
-          <h1 className="sr-only">Family wishlists</h1>
-          <p className="text-stone-600 dark:text-stone-400">
-            Browse gift ideas for the whole family
-          </p>
-        </div>
-
-        <div className="md:grid md:grid-cols-3 md:gap-6 mt-4">
-          {wishLists.map(({ name, links }, index) => (
-            <motion.div
-              key={name}
-              data-motion-entrance=""
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={
-                shouldReduceMotion
-                  ? { duration: 0 }
-                  : { duration: 0.5, delay: index * 0.1 }
-              }
-              className="mb-4 md:mb-0 bg-stone-100 dark:bg-stone-900 rounded-lg shadow-md p-6
-                hover:shadow-xl motion-safe:hover:scale-102 hover:bg-stone-50 dark:hover:bg-stone-600
-                motion-safe:transition-all motion-safe:duration-200"
-            >
-              <div className="flex justify-between items-center mb-4">
-                <h2 className="text-2xl font-bold text-center">{name}</h2>
-                {canShare && (
-                  <motion.button
-                    aria-label={`Share ${name}’s wishlist`}
-                    onClick={() => share(name)}
-                    whileHover={shouldReduceMotion ? undefined : { scale: 1.1 }}
-                    whileTap={shouldReduceMotion ? undefined : { scale: 0.9 }}
-                    className="text-stone-600 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200"
-                    title="Share wishlist"
-                  >
-                    <FontAwesomeIcon icon={faShare} />
-                  </motion.button>
-                )}
-              </div>
-
-              <div className="text-sm text-stone-500 dark:text-stone-400 mb-4">
-                {links.length} {links.length === 1 ? "list" : "lists"} available
-              </div>
-
-              <ul className="space-y-3">
-                {links.map(({ label, icon, href }) => (
-                  <motion.li
-                    key={label}
-                    whileHover={
-                      shouldReduceMotion ? undefined : { scale: 1.02 }
-                    }
-                  >
-                    <ProfileLink href={href}>
-                      <div
-                        className="flex items-center gap-3 p-3 rounded-md hover:bg-stone-200
-                        dark:hover:bg-stone-700 transition-colors"
-                      >
-                        <div
-                          className="w-8 h-8 flex items-center justify-center
-                          bg-stone-200 dark:bg-stone-700 rounded-full"
-                        >
-                          <FontAwesomeIcon icon={icon} className="w-4 h-4" />
-                        </div>
-                        <span className="font-medium">{label}</span>
-                      </div>
-                    </ProfileLink>
-                  </motion.li>
-                ))}
-              </ul>
-            </motion.div>
-          ))}
-        </div>
-      </ProfileSection>
-    </div>
+    <>
+      <PageBanner scene="coast">
+        <h1>Family wishlists</h1>
+        <p>Browse gift ideas for the whole family.</p>
+      </PageBanner>
+      <div className="wish-grid site-width">
+        {wishLists.map(({ name, links }, index) => (
+          <motion.section
+            key={name}
+            data-motion-entrance=""
+            initial={{ y: 10 }}
+            animate={{ y: 0 }}
+            transition={
+              shouldReduceMotion
+                ? { duration: 0 }
+                : { duration: 0.25, delay: index * 0.08 }
+            }
+          >
+            <div className="wish-heading">
+              <svg
+                aria-hidden="true"
+                width="44"
+                height="44"
+                viewBox="0 0 22 22"
+                shapeRendering="crispEdges"
+              >
+                <path fill="currentColor" d="M2 7h18v4h-1v9H3v-9H2z" />
+                <path
+                  fill="#050c20"
+                  opacity=".3"
+                  d="M3 11h16v2H3zm0 7h16v2H3z"
+                />
+                <path
+                  fill="#ffd372"
+                  d="M9 7h4v13H9zM4 3h5v2H6v2H4zm5 2h4v2H9zm4-2h5v4h-2V5h-3z"
+                />
+                <path fill="#fff0ab" d="M9 7h4v4H9zM6 2h3v1H6zm7 0h3v1h-3z" />
+              </svg>
+              <h2>{name}</h2>
+              {canShare && (
+                <button
+                  type="button"
+                  aria-label={`Share ${name}’s wishlist`}
+                  onClick={() => share(name)}
+                  title="Share wishlist"
+                >
+                  <FontAwesomeIcon icon={faShare} />
+                </button>
+              )}
+            </div>
+            {links.map(({ label, icon, href }) => (
+              <ProfileLink href={href} key={label}>
+                <FontAwesomeIcon icon={icon} aria-hidden="true" />
+                {label}
+                <span className="sr-only"> for {name}</span>
+                <ArrowUpRight size={16} aria-hidden />
+              </ProfileLink>
+            ))}
+          </motion.section>
+        ))}
+      </div>
+    </>
   );
 }

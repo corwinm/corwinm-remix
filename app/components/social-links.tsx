@@ -7,11 +7,11 @@ import {
 import { faExternalLinkSquareAlt } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { motion, useReducedMotion } from "motion/react";
-import React, { Fragment } from "react";
+import React from "react";
 import { publicProfile } from "~/content/profile";
 
 const focusRingClassName =
-  "rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-blue-400 dark:focus-visible:ring-offset-slate-950";
+  "rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950";
 
 const socialItems = [
   {
@@ -60,36 +60,33 @@ const SocialLinks: React.FC = () => {
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <ul className="flex w-64 m-auto justify-between md:flex-row md:w-80 md:absolute md:right-0 md:-bottom-6">
+    <ul>
       {socialItems.map((item) => (
-        <Fragment key={item.title}>
-          <li className="contents">
-            <motion.a
-              href={item.link}
-              title={item.title}
-              aria-label={item.title}
-              rel="noopener noreferrer"
-              target="_blank"
-              className={`hover:text-blue-600 focus:text-blue-600 dark:hover:text-blue-400 dark:focus:text-blue-400 inline-block ${focusRingClassName}`}
-              whileHover={
-                shouldReduceMotion
-                  ? undefined
-                  : { scale: 1.1, transition: { duration: 0.2 } }
-              }
-              whileTap={shouldReduceMotion ? undefined : { scale: 0.9 }}
-            >
-              <FontAwesomeIcon icon={item.icon} size="2x" className="p-0" />
-            </motion.a>
-            <span className="w-px inline-block bg-black dark:bg-white" />
-          </li>
-        </Fragment>
+        <li key={item.title}>
+          <motion.a
+            href={item.link}
+            title={item.title}
+            aria-label={item.title}
+            rel="noopener noreferrer"
+            target="_blank"
+            className={`${focusRingClassName}`}
+            whileHover={
+              shouldReduceMotion
+                ? undefined
+                : { scale: 1.1, transition: { duration: 0.2 } }
+            }
+            whileTap={shouldReduceMotion ? undefined : { scale: 0.9 }}
+          >
+            <FontAwesomeIcon icon={item.icon} size="lg" className="p-0" />
+          </motion.a>
+        </li>
       ))}
-      <li className="contents">
+      <li className="share-page">
         <motion.button
           onClick={share}
           title="Share"
           aria-label="Share this page"
-          className={`hover:text-blue-600 focus:text-blue-600 dark:hover:text-blue-400 dark:focus:text-blue-400 inline-block ${focusRingClassName}`}
+          className={`${focusRingClassName}`}
           whileHover={
             shouldReduceMotion
               ? undefined
@@ -100,7 +97,7 @@ const SocialLinks: React.FC = () => {
           <FontAwesomeIcon
             aria-hidden="true"
             icon={faExternalLinkSquareAlt}
-            size="2x"
+            size="lg"
             className="p-0"
           />
         </motion.button>

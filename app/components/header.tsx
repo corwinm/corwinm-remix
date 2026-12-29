@@ -1,40 +1,79 @@
-import { type FunctionComponent } from "react";
-import { Link, useMatches } from "react-router";
+import { Volume2, VolumeX } from "lucide-react";
+import { useRef, useState } from "react";
+import { Link, NavLink, useLocation } from "react-router";
+import { publicProfile } from "~/content/profile";
 
-type HeaderProps = {
-  siteTitle: string;
-};
+function Soundtrack() {
+  const audio = useRef<HTMLAudioElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [error, setError] = useState(false);
 
-type DataWithTitleOrPath = {
-  title?: string;
-  path?: string;
-};
-
-const Header: FunctionComponent<HeaderProps> = ({ siteTitle = `` }) => {
-  const matches = useMatches();
-  const title =
-    (
-      [...matches]
-        .reverse()
-        .find((match) => (match.loaderData as DataWithTitleOrPath)?.title)
-        ?.loaderData as DataWithTitleOrPath
-    )?.title ?? siteTitle;
+  async function toggle() {
+    const player = audio.current;
+    if (!player) return;
+    if (!player.paused) {
+      player.pause();
+      return;
+    }
+    setError(false);
+    try {
+      await player.play();
+    } catch {
+      setError(true);
+    }
+  }
 
   return (
-    <header className="sticky top-0 z-50 mb-6 border-b border-slate-200/80 bg-slate-100/70 print:hidden shadow-sm backdrop-blur-md dark:border-stone-800/80 dark:bg-stone-800/30 dark:shadow-none">
-      <div className="flex p-4">
-        <span className="text-3xl md:text-4xl font-bold font-sans m-0 mr-auto md:mx-auto">
-          <Link
-            to="/"
-            viewTransition
-            className="hover:text-blue-600 dark:hover:text-blue-400"
-          >
-            {title}
-          </Link>
-        </span>
-      </div>
+    <div className="soundtrack">
+      {/* oxlint-disable-next-line jsx-a11y/media-has-caption -- Instrumental music with no spoken content. */}
+      <audio
+        ref={audio}
+        loop
+        preload="none"
+        src="/scenes/twilight.mp3"
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+      />
+      <button
+        type="button"
+        onClick={toggle}
+        aria-pressed={playing}
+        aria-label="Background music"
+        title={playing ? "Pause music" : "Play music"}
+      >
+        {playing ? (
+          <Volume2 aria-hidden size={19} />
+        ) : (
+          <VolumeX aria-hidden size={19} />
+        )}
+        <span>{playing ? "Sound on" : "Sound off"}</span>
+      </button>
+      {error && <output>Couldn’t play music. Try again.</output>}
+    </div>
+  );
+}
+
+export default function Header() {
+  const home = useLocation().pathname === "/";
+  return (
+    <header className="site-header site-width">
+      <Link
+        className="site-brand"
+        to={home ? "#home" : "/"}
+        aria-label={publicProfile.name + " home"}
+      >
+        <img src="/campfire.svg" width={36} height={36} alt="" />
+        <span>corwinm</span>
+      </Link>
+      <nav aria-label="Main">
+        <Link to="/#projects">Projects</Link>
+        <Link to="/#about">About</Link>
+        <Link to="/#experience">Experience</Link>
+        <NavLink to="/blog" viewTransition>
+          Blog
+        </NavLink>
+      </nav>
+      <Soundtrack />
     </header>
   );
-};
-
-export default Header;
+}

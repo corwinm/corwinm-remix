@@ -14,6 +14,7 @@ export interface FeaturedProject {
 }
 
 export interface ResumeProject {
+  url: string;
   name: string;
   description: string;
   technologies: string[];
@@ -120,7 +121,8 @@ export const resumeProjects: ResumeProject[] = featuredProjects.map(
       "";
 
     return {
-      name: `${project.title} - ${projectUrl.replace(/^https?:\/\//, "")}`,
+      name: project.title,
+      url: projectUrl,
       description: project.highlights[0] ?? project.description,
       technologies: project.technologies,
     };

@@ -6,7 +6,6 @@ const readComponent = (fileName: string) =>
 
 const componentSources = [
   "../routes/wishlist.tsx",
-  "profile-section.tsx",
   "profile-link.tsx",
   "social-links.tsx",
 ].map((fileName) => ({ fileName, source: readComponent(fileName) }));
@@ -37,11 +36,9 @@ describe("reduced-motion support", () => {
   });
 
   it("keeps entrance markup SSR-stable and marks it for CSS overrides", () => {
-    const profileSectionSource = readComponent("profile-section.tsx");
-    expect(profileSectionSource).toContain('data-motion-entrance=""');
-    expect(profileSectionSource).toContain(
-      "initial={{ opacity: 0, translateY: 64 }}",
-    );
+    const wishlistSource = readComponent("../routes/wishlist.tsx");
+    expect(wishlistSource).toContain('data-motion-entrance=""');
+    expect(wishlistSource).not.toContain("opacity: 0");
   });
 
   it("makes entrance content immediately visible with reduced motion before hydration", () => {
@@ -57,7 +54,7 @@ describe("reduced-motion support", () => {
   });
 
   it("removes entrance transition duration when reduced motion is requested", () => {
-    expect(readComponent("profile-section.tsx")).toMatch(
+    expect(readComponent("../routes/wishlist.tsx")).toMatch(
       /transition=\{\s*shouldReduceMotion\s*\? \{ duration: 0 \}/,
     );
   });

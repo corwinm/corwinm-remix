@@ -258,3 +258,97 @@ test.describe("static portfolio", () => {
     ).toHaveAttribute("href", "/resume");
   });
 });
+
+test("blog cards show keyboard focus and article navigation returns to the portfolio", async ({
+  page,
+}) => {
+  await page.goto("/blog");
+  const card = page.locator('a[href="/blog/arashi"]');
+  const title = card.getByRole("heading");
+  const defaultColor = await title.evaluate(
+    (element) => getComputedStyle(element).color,
+  );
+  await page.getByRole("link", { name: "RSS feed", exact: true }).focus();
+  await page.keyboard.press("Tab");
+  await expect(card).toBeFocused();
+  await expect(card).toHaveCSS("outline-style", "solid");
+  await expect(title).not.toHaveCSS("color", defaultColor);
+  await page.keyboard.press("Enter");
+  const outline = page.getByRole("navigation", { name: "On this page" });
+  await outline.getByRole("link", { name: "So what is Arashi?" }).click();
+  await expect(page.locator("#what-is-arashi")).toBeInViewport();
+  await page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "Projects" })
+    .click();
+  await expect(page).toHaveURL("/#projects");
+  await expect(page.locator("#projects")).toBeInViewport();
+});
+
+test("sound stays under visitor control across page changes", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const music = page.getByRole("button", { name: "Background music" });
+  await music.click();
+  await expect(music).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("link", { name: "Blog", exact: true }).click();
+  await expect(page).toHaveURL("/blog");
+  await expect(music).toHaveAttribute("aria-pressed", "true");
+  await music.click();
+  await expect(page.locator("audio")).toHaveJSProperty("paused", true);
+});
+
+test("interior pages fit on small phones, including the full resume", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 680 });
+  for (const path of [
+    "/blog",
+    "/blog/arashi",
+    "/blog/oil-code",
+    "/blog/introduction",
+    "/wishlist",
+    "/resume",
+  ]) {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      path,
+    ).toBe(320);
+  }
+  await expect(
+    page.getByRole("heading", { name: "Professional Experience" }),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Education" })).toBeVisible();
+  await page.emulateMedia({ media: "print" });
+  await expect(
+    page.getByRole("heading", { name: "Professional Experience" }),
+  ).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Main" })).toBeHidden();
+  await expect(
+    page.getByRole("link", { name: "Download resume PDF" }),
+  ).toBeHidden();
+});
+
+test("wishlist names distinguish retailer links and sharing remains optional", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "share", { value: async () => {} });
+  });
+  await page.goto("/wishlist");
+  await expect(
+    page.getByRole("link", { name: "Amazon for Carly" }),
+  ).toHaveAttribute("href", /^https:\/\/www.amazon.com\//);
+  await expect(
+    page.getByRole("button", { name: "Share Carly’s wishlist" }),
+  ).toBeVisible();
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    "content",
+    /noindex/,
+  );
+});
