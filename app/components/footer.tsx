@@ -7,36 +7,35 @@ export default function Footer() {
   const [year] = useState(() => new Date().getFullYear());
 
   return (
-    <footer className="border-t border-slate-200/90 bg-slate-100/80 px-6 py-12 backdrop-blur-md print:hidden dark:border-slate-800/80 dark:bg-slate-950/90">
+    <footer className="border-t border-[#161614]/10 bg-[#f0ede6]/80 px-4 pt-12 pb-16 print:hidden sm:px-6 dark:border-[#f2efe9]/10 dark:bg-[#0d0d0c]">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 text-center md:text-left">
         <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
           <div>
-            <span className="font-display text-xl font-bold tracking-tight text-slate-950 dark:text-white">
+            <span className="font-serif text-2xl text-[#161614] dark:text-[#f2efe9]">
               {publicProfile.name}
             </span>
-            <p className="mt-1 font-mono text-xs text-slate-500 dark:text-slate-400">
-              {publicProfile.jobTitle} · {publicProfile.location} · Built with
-              React Router
+            <p className="mt-1 text-sm text-[#5c5b55] dark:text-[#9a978e]">
+              {publicProfile.jobTitle} · {publicProfile.location}
             </p>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-4 text-sm text-slate-600 dark:text-slate-400">
+          <div className="flex flex-wrap items-center justify-center gap-6 text-sm text-[#5c5b55] dark:text-[#9a978e]">
             <Link
               to="/blog"
               viewTransition
-              className="transition-colors hover:text-indigo-600 dark:hover:text-indigo-300"
+              className="transition-colors hover:text-[#161614] dark:hover:text-[#f2efe9]"
             >
               Articles
             </Link>
             <Link
               to="/resume"
               viewTransition
-              className="transition-colors hover:text-indigo-600 dark:hover:text-indigo-300"
+              className="transition-colors hover:text-[#161614] dark:hover:text-[#f2efe9]"
             >
               Resume
             </Link>
             <a
               href="/rss.xml"
-              className="transition-colors hover:text-indigo-600 dark:hover:text-indigo-300"
+              className="transition-colors hover:text-[#161614] dark:hover:text-[#f2efe9]"
             >
               RSS
             </a>
@@ -47,7 +46,7 @@ export default function Footer() {
           <SocialLinks />
         </div>
 
-        <span className="text-sm text-slate-500 md:mt-2 dark:text-slate-400">
+        <span className="text-xs text-[#5c5b55] md:mt-2 dark:text-[#9a978e]">
           All rights reserved © {publicProfile.name} {year}
         </span>
       </div>

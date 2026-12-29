@@ -11,11 +11,11 @@ const buttonVariants = cva(
         default:
           "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90",
         gradient:
-          "bg-gradient-to-r from-indigo-600 via-indigo-500 to-sky-500 text-white shadow-lg shadow-indigo-500/25 hover:brightness-110 hover:shadow-[0_0_28px_rgba(99,102,241,0.45)] transition-[filter,box-shadow,transform] dark:from-indigo-500 dark:via-indigo-400 dark:to-sky-400 dark:text-slate-950",
+          "bg-[#161614] text-[#f7f5f0] hover:bg-[#2b5c73] transition-colors dark:bg-[#f2efe9] dark:text-[#111110] dark:hover:bg-[#7ab8c9]",
         destructive:
           "bg-destructive text-white shadow-xs hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40",
         outline:
-          "bg-white/70 border border-slate-300 text-slate-900 hover:border-indigo-500 hover:bg-indigo-50/80 hover:text-indigo-700 backdrop-blur-sm dark:bg-slate-900/50 dark:border-slate-700/80 dark:text-slate-100 dark:hover:border-indigo-400/70 dark:hover:bg-indigo-500/15 dark:hover:text-white",
+          "bg-transparent border border-[#161614]/20 text-[#161614] hover:border-[#161614] hover:bg-[#161614]/[0.04] dark:border-[#f2efe9]/20 dark:text-[#f2efe9] dark:hover:border-[#f2efe9] dark:hover:bg-[#f2efe9]/[0.06]",
         secondary:
           "bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",

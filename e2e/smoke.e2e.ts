@@ -195,12 +195,14 @@ test("interactive developer workbench and command palette work on the homepage",
   await workbench.getByRole("button", { name: "Approve diff [y]" }).click();
   await expect(workbench).toContainText("applied changes & verified 14/14");
 
-  // Command palette: open via header button, filter, and close via Escape
-  await page.getByRole("button", { name: "Open command palette" }).click();
-  const dialog = page.getByRole("dialog", { name: "Command palette" });
-  await expect(dialog).toBeVisible();
-  await dialog.getByRole("textbox", { name: "Search commands" }).fill("arashi");
-  await expect(dialog).toContainText("Launch Arashi worktree graph");
+  // Vim statusline command bar: open, filter, and close via Escape
+  await page.getByRole("button", { name: "Open command bar" }).click();
+  const commandBar = page.getByRole("region", { name: "Command bar" });
+  await expect(commandBar).toBeVisible();
+  await commandBar
+    .getByRole("textbox", { name: "Command input" })
+    .fill("arashi");
+  await expect(commandBar).toContainText(":arashi");
   await page.keyboard.press("Escape");
-  await expect(dialog).toBeHidden();
+  await expect(commandBar).toBeHidden();
 });

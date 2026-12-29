@@ -16,7 +16,7 @@ export const ProfileLink = ({
 
   return (
     <motion.a
-      className={`hover:underline text-blue-600 focus:text-blue-600 dark:text-blue-400 dark:focus:text-blue-400 inline ${focusRingClassName}`}
+      className={`underline decoration-[#2b5c73]/40 underline-offset-4 hover:decoration-[#2b5c73] text-[#2b5c73] focus:text-[#2b5c73] dark:decoration-[#7ab8c9]/40 dark:hover:decoration-[#7ab8c9] dark:text-[#7ab8c9] dark:focus:text-[#7ab8c9] inline ${focusRingClassName}`}
       href={href}
       target="_blank"
       rel="noopener noreferrer"
@@ -45,7 +45,7 @@ export const ProfileRouterLink = ({
 
   return (
     <MotionLink
-      className={`hover:underline text-blue-600 focus:text-blue-600 dark:text-blue-400 dark:focus:text-blue-400 inline ${focusRingClassName}`}
+      className={`underline decoration-[#2b5c73]/40 underline-offset-4 hover:decoration-[#2b5c73] text-[#2b5c73] focus:text-[#2b5c73] dark:decoration-[#7ab8c9]/40 dark:hover:decoration-[#7ab8c9] dark:text-[#7ab8c9] dark:focus:text-[#7ab8c9] inline ${focusRingClassName}`}
       to={href}
       whileHover={
         shouldReduceMotion

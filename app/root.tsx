@@ -25,7 +25,7 @@ export const links: LinksFunction = () => [
   },
   {
     rel: "stylesheet",
-    href: "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap",
+    href: "https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..500&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap",
   },
   { rel: "stylesheet", href: styles },
   { rel: "icon", type: "image/png", href: "/apple-touch-icon.png" },
@@ -62,7 +62,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         ref={(body) => {
           body?.setAttribute("data-hydrated", "");
         }}
-        className="bg-slate-50 text-slate-900 antialiased selection:bg-indigo-500/20 selection:text-indigo-900 dark:bg-[#060913] dark:text-slate-100 dark:selection:bg-indigo-400/30 dark:selection:text-indigo-100 font-sans"
+        className="bg-[#f7f5f0] text-[#161614] antialiased selection:bg-[#2b5c73]/20 selection:text-[#161614] dark:bg-[#111110] dark:text-[#f2efe9] dark:selection:bg-[#7ab8c9]/25 dark:selection:text-[#f2efe9] font-sans"
       >
         <AppLayout>{children}</AppLayout>
         <ScrollRestoration />

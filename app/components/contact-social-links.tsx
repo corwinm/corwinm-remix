@@ -40,7 +40,7 @@ const ContactSocialLinks: React.FC = () => {
           <Button
             asChild
             variant="outline"
-            className="border-white/25 bg-slate-950/60 text-white backdrop-blur-md hover:border-sky-300/80 hover:bg-indigo-500/30 hover:text-white dark:border-white/20 dark:bg-slate-950/60 dark:text-white dark:hover:border-sky-300/80 dark:hover:bg-indigo-500/30"
+            className="border-[#f2efe9]/30 bg-[#111110]/55 text-[#f2efe9] backdrop-blur-sm hover:border-[#f2efe9] hover:bg-[#f2efe9] hover:text-[#111110] dark:border-[#f2efe9]/30 dark:bg-[#111110]/55 dark:text-[#f2efe9] dark:hover:border-[#f2efe9] dark:hover:bg-[#f2efe9] dark:hover:text-[#111110]"
           >
             <a
               href={item.link}

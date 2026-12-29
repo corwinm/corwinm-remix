@@ -1,62 +1,37 @@
-import {
-  Briefcase,
-  Clock,
-  Compass,
-  Cpu,
-  Keyboard,
-  Layers,
-  MapPin,
-  Users,
-} from "lucide-react";
 import { useEffect, useState } from "react";
 import { publicProfile } from "~/content/profile";
 import LinkHeader from "./link-header";
 import { ProfileLink } from "./profile-link";
 import ProfileSection from "./profile-section";
 
-const principles = [
+const craftAreas = [
   {
-    id: "ai-workflows",
-    code: "01",
+    index: "01",
     title: "Reviewable AI-assisted delivery",
-    summary:
-      "Context engineering, spec-driven implementation, and human-in-the-loop guardrails so teams move faster without surrendering comprehension.",
-    metric: "Classes, coaching & practical guardrails",
-    icon: Cpu,
+    description:
+      "Context engineering, spec-driven implementation, and human-in-the-loop guardrails so teams stay in control of the codebase.",
   },
   {
-    id: "platforms",
-    code: "02",
-    title: "Frontend platforms built for scale",
-    summary:
-      "Design systems, shared OAuth2 libraries, and microfrontend architectures designed for multi-team adoption and long-term ownership.",
-    metric: "100+ person enterprise programs",
-    icon: Layers,
+    index: "02",
+    title: "Frontend platforms at scale",
+    description:
+      "React design systems for 100+ person programs, shared OAuth2 libraries, and single-spa microfrontends built for long-term ownership.",
   },
   {
-    id: "ergonomics",
-    code: "03",
+    index: "03",
     title: "Keyboard-first developer tooling",
-    summary:
-      "Low-friction editors, multi-repo Git worktrees, and tmux agent cockpits that keep engineers focused in flow rather than fighting setup.",
-    metric: "oil.code · Arashi · tmux · pi",
-    icon: Keyboard,
+    description:
+      "Open-source tools around Vim-style file buffers, multi-repo Git worktrees, and tmux coding-agent workflows.",
   },
   {
-    id: "leadership",
-    code: "04",
-    title: "People-first technical leadership",
-    summary:
-      "Consistent 1:1s, candid mentorship, and steady guidance through ambiguous client programs so engineers grow while shipping great software.",
-    metric: "5 direct reports mentored",
-    icon: Users,
+    index: "04",
+    title: "People-first leadership",
+    description:
+      "Managing 5 direct reports through regular 1:1s, technical mentorship, and steady guidance through ambiguous projects.",
   },
 ] as const;
 
 export default function AboutSection() {
-  const [activeId, setActiveId] = useState<(typeof principles)[number]["id"]>(
-    principles[0].id,
-  );
   const [seattleTime, setSeattleTime] = useState<string | null>(null);
 
   useEffect(() => {
@@ -73,159 +48,74 @@ export default function AboutSection() {
     return () => window.clearInterval(timer);
   }, []);
 
-  const activePrinciple =
-    principles.find((item) => item.id === activeId) ?? principles[0];
-
   return (
     <ProfileSection>
-      <LinkHeader id="about" eyebrow="01 / Profile & Craft">
-        A little about me:
-      </LinkHeader>
+      <div className="border-t border-[#161614]/12 pt-16 pb-20 md:pt-24 md:pb-28 dark:border-[#f2efe9]/12">
+        <div className="grid gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <LinkHeader id="about">A little about me:</LinkHeader>
+            <dl className="mt-8 space-y-3 border-t border-[#161614]/10 pt-5 font-mono text-xs text-[#5c5b55] dark:border-[#f2efe9]/10 dark:text-[#9a978e]">
+              <div className="flex justify-between gap-4">
+                <dt className="text-[#5c5b55]/70 dark:text-[#9a978e]/70">
+                  Location
+                </dt>
+                <dd className="text-[#161614] dark:text-[#f2efe9]">
+                  {publicProfile.location}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-[#5c5b55]/70 dark:text-[#9a978e]/70">
+                  Engineering
+                </dt>
+                <dd className="text-[#161614] dark:text-[#f2efe9]">
+                  Since 2014
+                </dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-[#5c5b55]/70 dark:text-[#9a978e]/70">
+                  Local time
+                </dt>
+                <dd className="tabular-nums text-[#161614] dark:text-[#f2efe9]">
+                  {seattleTime ?? "Pacific Time"}
+                </dd>
+              </div>
+            </dl>
+          </div>
 
-      <div className="mt-12 grid gap-6 lg:grid-cols-12">
-        <div className="observatory-card flex flex-col justify-between rounded-3xl border border-slate-200/90 bg-white/80 p-7 backdrop-blur-xl sm:p-9 lg:col-span-7 dark:border-slate-800/90 dark:bg-slate-900/60">
-          <div>
-            <div className="mb-6 flex flex-wrap items-center gap-2 font-mono text-xs text-slate-500 dark:text-slate-400">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 dark:border-slate-700/80 dark:bg-slate-800/70">
-                <MapPin
-                  aria-hidden="true"
-                  className="h-3.5 w-3.5 text-indigo-500 dark:text-indigo-300"
-                />
-                <span>{publicProfile.location}</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 dark:border-slate-700/80 dark:bg-slate-800/70">
-                <Briefcase
-                  aria-hidden="true"
-                  className="h-3.5 w-3.5 text-sky-500 dark:text-sky-300"
-                />
-                <span>Since 2014</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 dark:border-slate-700/80 dark:bg-slate-800/70">
-                <Clock
-                  aria-hidden="true"
-                  className="h-3.5 w-3.5 text-teal-500 dark:text-teal-300"
-                />
-                <span>{seattleTime ?? "Pacific Time"}</span>
-              </span>
-            </div>
-
-            <p className="font-display text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl dark:text-white">
+          <div className="lg:col-span-8">
+            <p className="font-serif text-3xl leading-snug text-[#161614] sm:text-4xl dark:text-[#f2efe9]">
               Hi, I’m{" "}
-              <span className="bg-linear-to-r from-indigo-600 to-sky-500 bg-clip-text text-transparent dark:from-indigo-300 dark:to-sky-300">
+              <span className="italic text-[#2b5c73] dark:text-[#7ab8c9]">
                 {publicProfile.firstName}
               </span>
-              .
-            </p>
-
-            <p className="mt-4 text-lg leading-relaxed text-slate-800 sm:text-xl dark:text-slate-200">
-              I work at{" "}
+              . I work at{" "}
               <ProfileLink href={publicProfile.employer.url}>
                 {publicProfile.employer.name}
               </ProfileLink>{" "}
               in {publicProfile.city} as a {publicProfile.jobTitle}.
             </p>
 
-            <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
+            <p className="mt-6 text-lg leading-relaxed text-[#5c5b55] dark:text-[#b5b2a8]">
               I focus on developer experience, frontend platforms, people
               leadership, and AI-assisted engineering workflows that help teams
               ship maintainable software without losing control of the work.
             </p>
-          </div>
 
-          <div className="mt-8 grid grid-cols-2 gap-3 border-t border-slate-200/80 pt-6 sm:grid-cols-3 dark:border-slate-800">
-            <div>
-              <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                Current Focus
-              </p>
-              <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-100">
-                Agentic Workflows
-              </p>
+            <div className="mt-12 grid gap-x-10 gap-y-8 border-t border-[#161614]/10 pt-8 sm:grid-cols-2 dark:border-[#f2efe9]/10">
+              {craftAreas.map((area) => (
+                <div key={area.index}>
+                  <p className="font-mono text-[11px] text-[#2b5c73] dark:text-[#7ab8c9]">
+                    {area.index}
+                  </p>
+                  <h3 className="mt-1.5 text-base font-semibold text-[#161614] dark:text-[#f2efe9]">
+                    {area.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#5c5b55] dark:text-[#9a978e]">
+                    {area.description}
+                  </p>
+                </div>
+              ))}
             </div>
-            <div>
-              <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                People Leadership
-              </p>
-              <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-100">
-                5 Direct Reports
-              </p>
-            </div>
-            <div className="col-span-2 sm:col-span-1">
-              <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                Origin Story
-              </p>
-              <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-100">
-                Domino’s VBA → Principal
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="observatory-card flex flex-col justify-between rounded-3xl border border-slate-200/90 bg-white/80 p-6 backdrop-blur-xl sm:p-7 lg:col-span-5 dark:border-slate-800/90 dark:bg-slate-900/60">
-          <div>
-            <div className="mb-4 flex items-center justify-between">
-              <p className="inline-flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-wider text-indigo-600 dark:text-indigo-300">
-                <Compass aria-hidden="true" className="h-3.5 w-3.5" />
-                Working Principles
-              </p>
-              <span className="font-mono text-[11px] text-slate-400 dark:text-slate-500">
-                {activePrinciple.code} / 04
-              </span>
-            </div>
-
-            <div
-              className="grid gap-2"
-              role="tablist"
-              aria-label="Working principles"
-            >
-              {principles.map((item) => {
-                const Icon = item.icon;
-                const isSelected = item.id === activePrinciple.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isSelected}
-                    onClick={() => setActiveId(item.id)}
-                    className={`group flex w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
-                      isSelected
-                        ? "border-indigo-400/80 bg-indigo-50/90 text-slate-950 shadow-xs dark:border-indigo-400/60 dark:bg-indigo-500/15 dark:text-white"
-                        : "border-slate-200/80 bg-slate-50/60 text-slate-600 hover:border-slate-300 hover:bg-white dark:border-slate-800/80 dark:bg-slate-950/40 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-900/70"
-                    }`}
-                  >
-                    <span className="flex items-center gap-3">
-                      <span
-                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-colors ${
-                          isSelected
-                            ? "bg-indigo-600 text-white dark:bg-indigo-400 dark:text-slate-950"
-                            : "bg-slate-200/80 text-slate-600 dark:bg-slate-800 dark:text-slate-400"
-                        }`}
-                      >
-                        <Icon aria-hidden="true" className="h-4 w-4" />
-                      </span>
-                      <span className="text-sm font-semibold">
-                        {item.title}
-                      </span>
-                    </span>
-                    <span className="font-mono text-xs text-slate-400 dark:text-slate-500">
-                      {item.code}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div
-            role="tabpanel"
-            className="mt-5 rounded-2xl border border-slate-200/80 bg-slate-50/90 p-4 dark:border-slate-800 dark:bg-slate-950/70"
-          >
-            <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-              {activePrinciple.summary}
-            </p>
-            <p className="mt-3 font-mono text-xs text-indigo-600 dark:text-indigo-300">
-              → {activePrinciple.metric}
-            </p>
           </div>
         </div>
       </div>
