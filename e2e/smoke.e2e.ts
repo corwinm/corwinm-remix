@@ -143,3 +143,19 @@ test("the document head advertises the blog feed", async ({ page }) => {
     page.locator('head link[rel="alternate"][type="application/rss+xml"]'),
   ).toHaveAttribute("href", "/rss.xml");
 });
+
+test("blog links keep their titles and describe only informative images", async ({
+  page,
+}) => {
+  await page.goto("/blog");
+  const card = page.locator('a[href="/blog/arashi"]');
+  await expect(card.locator("img")).toHaveAttribute("alt", "");
+  await expect(card).toHaveAccessibleName(
+    /^Chasing the Storm\. The Arashi CLI/,
+  );
+  const article = page.locator('a[href="/blog/oil-code"]');
+  await expect(article.locator("img")).toHaveAttribute("alt", /^Thanos Meme:/);
+  await expect(article).toHaveAccessibleName(
+    /^The what, why, and how of Oil\.code Thanos Meme:/,
+  );
+});

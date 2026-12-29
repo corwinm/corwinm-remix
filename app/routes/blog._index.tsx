@@ -51,7 +51,7 @@ export default function Index({ loaderData }: Route.ComponentProps) {
               <div className="relative h-48 overflow-hidden">
                 <img
                   src={post.img}
-                  alt={post.title ?? ""}
+                  alt={post.imgAlt ?? ""}
                   loading="lazy"
                   decoding="async"
                   className="absolute inset-0 h-full w-full object-cover transform group-hover:scale-105 transition duration-500"
