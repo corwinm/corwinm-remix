@@ -1,12 +1,11 @@
 import { buildRssFeed } from "~/lib/feeds";
 import { getBlogPostSummaries } from "~/content/blog";
-import { type Route } from "./+types/rss[.]xml";
+import { siteOrigin } from "~/lib/seo";
 
-export function loader({ request }: Route.LoaderArgs) {
+export function loader() {
   const posts = import.meta.glob("./blog.*.mdx", { eager: true });
-  const origin = new URL(request.url).origin;
 
-  return new Response(buildRssFeed(origin, getBlogPostSummaries(posts)), {
+  return new Response(buildRssFeed(siteOrigin, getBlogPostSummaries(posts)), {
     headers: {
       "Content-Type": "application/rss+xml; charset=utf-8",
       "Cache-Control":

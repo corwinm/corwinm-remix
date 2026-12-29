@@ -89,3 +89,75 @@ test("unknown URLs return a navigable 404", async ({ page }) => {
   await page.getByRole("link", { name: "Back to home" }).click();
   await expect(page).toHaveURL("/");
 });
+
+test("alternate-host requests publish production metadata and discovery URLs", async ({
+  page,
+  request,
+}) => {
+  const origin = "https://www.corwinmarsh.com";
+  for (const path of [
+    "/",
+    "/blog",
+    "/blog/introduction",
+    "/wishlist",
+    "/resume",
+  ]) {
+    await page.goto(path);
+    expect(new URL(page.url()).origin).not.toBe(origin);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      origin + path,
+    );
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+      "content",
+      origin + path,
+    );
+    if (path === "/") {
+      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+        "content",
+        origin + "/corwin-marsh-social.jpg",
+      );
+      const profile = JSON.parse(
+        await page.locator('script[type="application/ld+json"]').innerText(),
+      );
+      expect(profile.mainEntity.image).toBe(origin + "/profile-2025.jpg");
+      expect(profile.url).toBe(origin + "/");
+    }
+  }
+  const rss = await (await request.get("/rss.xml")).text();
+  expect(rss).toContain(`<link>${origin}/blog</link>`);
+  expect(rss).toContain(`href="${origin}/rss.xml" rel="self"`);
+  expect(rss).toContain(`<link>${origin}/blog/introduction</link>`);
+  expect(rss).toContain(`<guid>${origin}/blog/introduction</guid>`);
+  expect(await (await request.get("/sitemap.xml")).text()).toContain(
+    `<loc>${origin}/blog/introduction</loc>`,
+  );
+  expect(await (await request.get("/robots.txt")).text()).toContain(
+    `Sitemap: ${origin}/sitemap.xml`,
+  );
+});
+
+test("the document head advertises the blog feed", async ({ page }) => {
+  await page.goto("/blog/introduction");
+  const feed = page.locator(
+    'head link[rel="alternate"][type="application/rss+xml"]',
+  );
+  await expect(feed).toHaveAttribute("href", "/rss.xml");
+  await expect(feed).toHaveAttribute("title", "Corwin W. Marsh - Blog");
+});
+
+test("blog links keep their titles and describe only informative images", async ({
+  page,
+}) => {
+  await page.goto("/blog");
+  const card = page.locator('a[href="/blog/arashi"]');
+  await expect(card.locator("img")).toHaveAttribute("alt", "");
+  await expect(card).toHaveAccessibleName(
+    /^Chasing the Storm\. The Arashi CLI/,
+  );
+  const article = page.locator('a[href="/blog/oil-code"]');
+  await expect(article.locator("img")).toHaveAttribute("alt", /^Thanos Meme:/);
+  await expect(article).toHaveAccessibleName(
+    /^The what, why, and how of Oil\.code Thanos Meme:/,
+  );
+});

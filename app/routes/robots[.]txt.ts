@@ -1,10 +1,8 @@
 import { buildRobotsTxt } from "~/lib/feeds";
-import { type Route } from "./+types/robots[.]txt";
+import { siteOrigin } from "~/lib/seo";
 
-export function loader({ request }: Route.LoaderArgs) {
-  const origin = new URL(request.url).origin;
-
-  return new Response(buildRobotsTxt(origin), {
+export function loader() {
+  return new Response(buildRobotsTxt(siteOrigin), {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
       "Cache-Control":

@@ -1,5 +1,6 @@
 import { publicProfile } from "~/content/profile";
 
+export const siteOrigin = "https://www.corwinmarsh.com";
 export const siteName = publicProfile.name;
 export const siteAuthor = publicProfile.name;
 export const twitterHandle = "@CorwinMarsh";
@@ -68,7 +69,7 @@ export function createCanonicalUrl(origin: string | undefined, pathname = "/") {
 
 export function buildMeta(options: BuildMetaOptions = {}): MetaDescriptor[] {
   const {
-    origin,
+    origin = siteOrigin,
     pathname = "/",
     title = siteName,
     description = defaultSiteDescription,
