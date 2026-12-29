@@ -139,9 +139,11 @@ test("alternate-host requests publish production metadata and discovery URLs", a
 
 test("the document head advertises the blog feed", async ({ page }) => {
   await page.goto("/blog/introduction");
-  await expect(
-    page.locator('head link[rel="alternate"][type="application/rss+xml"]'),
-  ).toHaveAttribute("href", "/rss.xml");
+  const feed = page.locator(
+    'head link[rel="alternate"][type="application/rss+xml"]',
+  );
+  await expect(feed).toHaveAttribute("href", "/rss.xml");
+  await expect(feed).toHaveAttribute("title", "Corwin W. Marsh - Blog");
 });
 
 test("blog links keep their titles and describe only informative images", async ({
