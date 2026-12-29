@@ -1,4 +1,5 @@
-import { type LoaderFunctionArgs, useLoaderData } from "react-router";
+import { useLoaderData } from "react-router";
+import { siteOrigin } from "~/lib/seo";
 import AboutSection from "~/components/about-section";
 import ContactSection from "~/components/contact-section";
 import ExperienceSection from "~/components/experience-section";
@@ -13,8 +14,8 @@ export function headers() {
   };
 }
 
-export function loader({ request }: LoaderFunctionArgs) {
-  return { origin: new URL(request.url).origin };
+export function loader() {
+  return { origin: siteOrigin };
 }
 
 const IndexPage = () => {

@@ -2,7 +2,6 @@ import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import {
   type MetaFunction,
-  type LoaderFunctionArgs,
   type LinksFunction,
   isRouteErrorResponse,
   Link,
@@ -15,7 +14,7 @@ import {
 } from "react-router";
 import styles from "./app.css?url";
 import AppLayout from "./components/layout";
-import { buildMeta } from "./lib/seo";
+import { buildMeta, siteOrigin } from "./lib/seo";
 
 export const links: LinksFunction = () => [
   { rel: "stylesheet", href: styles },
@@ -29,11 +28,9 @@ export const meta: MetaFunction<typeof loader> = ({ loaderData, error }) =>
     ? [{ title: errorTitle(error) }, { name: "robots", content: "noindex" }]
     : [...buildMeta({ origin: loaderData?.origin })];
 
-export const loader = async ({ request }: LoaderFunctionArgs) => {
-  return {
-    origin: new URL(request.url).origin,
-  };
-};
+export function loader() {
+  return { origin: siteOrigin };
+}
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (

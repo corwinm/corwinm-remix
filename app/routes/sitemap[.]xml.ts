@@ -1,12 +1,11 @@
 import { getBlogPostSummaries } from "~/content/blog";
 import { buildSitemapXml, type SitemapEntry } from "~/lib/feeds";
-import { type Route } from "./+types/sitemap[.]xml";
+import { siteOrigin } from "~/lib/seo";
 
-export function loader({ request }: Route.LoaderArgs) {
+export function loader() {
   const posts = getBlogPostSummaries(
     import.meta.glob("./blog.*.mdx", { eager: true }),
   );
-  const origin = new URL(request.url).origin;
   const entries: SitemapEntry[] = [
     { path: "/", changefreq: "monthly", priority: "1.0" },
     { path: "/blog", changefreq: "weekly", priority: "0.8" },
@@ -19,7 +18,7 @@ export function loader({ request }: Route.LoaderArgs) {
     })),
   ];
 
-  return new Response(buildSitemapXml(origin, entries), {
+  return new Response(buildSitemapXml(siteOrigin, entries), {
     headers: {
       "Content-Type": "application/xml; charset=utf-8",
       "Cache-Control":
