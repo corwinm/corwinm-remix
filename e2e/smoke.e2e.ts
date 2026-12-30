@@ -213,7 +213,7 @@ test("page artwork loads and stays unique across the site", async ({
   }
 });
 
-test("landscapes cycle on request and music starts only after activation", async ({
+test("scenes cycle on request and music starts only after activation", async ({
   page,
 }) => {
   const requests: string[] = [];
@@ -223,15 +223,15 @@ test("landscapes cycle on request and music starts only after activation", async
   });
   await page.goto("/");
   await expect(page.locator("body")).toHaveAttribute("data-hydrated", "");
-  expect(requests).toEqual(["/scenes/train.webp"]);
+  expect(requests).toEqual(["/scenes/office.webp"]);
 
   const next = page.getByRole("button", { name: "Next scene" });
   const previous = page.getByRole("button", { name: "Previous scene" });
   const shore = page.getByRole("button", { name: "Scene 3 of 4" });
   for (const [control, position, description] of [
     [previous, 4, /campfire/],
-    [next, 1, /train/],
-    [next, 2, /boardwalk/],
+    [next, 1, /laptop.*red coffee mug/],
+    [next, 2, /train/],
     [shore, 3, /driftwood/],
   ] as const) {
     await control.press("Enter");

@@ -17,12 +17,12 @@ import { heroHeadingLines } from "./hero-content";
 
 const scenes = [
   {
-    id: "train",
-    alt: "A train curves along the water as a ferry crosses the sound at sunset.",
+    id: "office",
+    alt: "A bearded man works on a laptop beside a red coffee mug as rain falls outside his office window.",
   },
   {
-    id: "boardwalk",
-    alt: "Lanterns along a boardwalk reflected in the bay at dusk.",
+    id: "train",
+    alt: "A train curves along the water as a ferry crosses the sound at sunset.",
   },
   {
     id: "shore",
@@ -77,19 +77,21 @@ export default function Hero() {
           alt={scene.alt}
           fetchPriority="high"
         />
-        <div className="sparkles" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-          <i />
-          <i />
-        </div>
         {scene.id === "camp" && (
-          <div className="firelight" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </div>
+          <>
+            <div className="sparkles" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <i />
+              <i />
+            </div>
+            <div className="firelight" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </div>
+          </>
         )}
       </div>
       <div className="home-intro site-width">
@@ -120,7 +122,7 @@ export default function Hero() {
             <FontAwesomeIcon icon={faBluesky} />
           </a>
         </div>
-        <fieldset aria-label="Choose a landscape" className="scenes">
+        <fieldset aria-label="Choose a scene" className="scenes">
           <button
             type="button"
             aria-label="Previous scene"

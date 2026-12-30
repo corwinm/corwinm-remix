@@ -328,10 +328,6 @@ body:not([data-hydrated]) :is(.soundtrack, .scenes) {
   top: 7%;
   animation-delay: -0.6s;
 }
-[data-scene="train"] .sparkles,
-[data-scene="shore"] .sparkles {
-  display: none;
-}
 .firelight {
   position: absolute;
   top: 73%;
