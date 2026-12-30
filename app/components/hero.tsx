@@ -30,7 +30,7 @@ const scenes = [
   },
   {
     id: "camp",
-    alt: "A glowing tent and campfire beside a mountain lake under the stars.",
+    alt: "A bearded man sits in a folding chair by a campfire beside a mountain lake.",
   },
 ];
 
