@@ -270,31 +270,26 @@ body:not([data-hydrated]) :is(.soundtrack, .scenes) {
   width: 30px;
 }
 .scenes {
-  gap: 7px;
-  font: 14px/1 var(--mono);
   color: #eef0fe;
-  text-shadow: 1px 1px 4px #030a1b;
-}
-.scenes > span {
-  text-align: center;
-  width: 14ch;
-}
-.scene-progress {
-  display: flex;
-  justify-content: center;
-  gap: 5px;
-  margin-top: 7px;
-}
-.scene-progress i {
-  width: 12px;
-  height: 3px;
-  background: #ffffff66;
-}
-.scene-progress .current {
-  background: var(--peach);
 }
 .scenes button {
   width: 44px;
+}
+.scenes .scene-marker {
+  width: 26px;
+}
+.scene-marker::before {
+  content: "";
+  width: 19px;
+  height: 4px;
+  background: currentColor;
+  opacity: 0.6;
+  box-shadow: 0 1px 3px #030a1b;
+}
+.scene-marker[aria-pressed="true"]::before,
+.scene-marker:hover::before {
+  background: var(--peach);
+  opacity: 1;
 }
 .sparkles i,
 .firelight i {
@@ -328,8 +323,8 @@ body:not([data-hydrated]) :is(.soundtrack, .scenes) {
   top: 7%;
   animation-delay: -0.6s;
 }
-[data-scene="sounder"] .sparkles,
-[data-scene="camano"] .sparkles {
+[data-scene="train"] .sparkles,
+[data-scene="shore"] .sparkles {
   display: none;
 }
 .firelight {
@@ -467,7 +462,7 @@ body:not([data-hydrated]) :is(.soundtrack, .scenes) {
     right: -2%;
   }
   /* Frame the ferry and leading train cars together on narrow screens. */
-  .landscape[data-scene="sounder"] {
+  .landscape[data-scene="train"] {
     right: 0;
     translate: max(0px, 29.5% - 50vw) 0;
   }
@@ -520,10 +515,6 @@ body:not([data-hydrated]) :is(.soundtrack, .scenes) {
   .home-social {
     gap: 8px;
     font-size: 20px;
-  }
-  .scenes {
-    font-size: 13px;
-    gap: 0;
   }
 }
 @media (max-width: 600px) {
@@ -584,8 +575,7 @@ body:not([data-hydrated]) :is(.soundtrack, .scenes) {
     font-size: 13px;
     gap: 6px;
   }
-  .home-location,
-  .scenes {
+  .home-location {
     font-size: 12px;
   }
 }
@@ -1056,8 +1046,7 @@ body:not([data-hydrated]) :is(.share-page, .print-resume) {
     font-size: min(8.45vw, 19svh);
     margin-block: 10px;
   }
-  .home-location,
-  .scenes {
+  .home-location {
     font-size: 12px;
   }
   .roles {

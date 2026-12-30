@@ -182,7 +182,9 @@ test("page artwork loads and stays unique across the site", async ({
 
   await page.goto("/");
   await expect(page.locator("body")).toHaveAttribute("data-hydrated", "");
-  const sceneCount = await page.locator(".scene-progress i").count();
+  const sceneCount = await page
+    .getByRole("button", { name: /^Scene \d+ of \d+$/ })
+    .count();
   expect(sceneCount).toBe(4);
   for (let i = 0; i < sceneCount; i++) {
     if (i > 0) await page.getByRole("button", { name: "Next scene" }).click();
@@ -221,18 +223,21 @@ test("landscapes cycle on request and music starts only after activation", async
   });
   await page.goto("/");
   await expect(page.locator("body")).toHaveAttribute("data-hydrated", "");
-  expect(requests).toEqual(["/scenes/sounder.webp"]);
+  expect(requests).toEqual(["/scenes/train.webp"]);
 
   const next = page.getByRole("button", { name: "Next scene" });
   const previous = page.getByRole("button", { name: "Previous scene" });
-  for (const [control, name, description] of [
-    [previous, "Highway 20", /campfire/],
-    [next, "Sounder North", /Everett and Seattle/],
-    [next, "Bellingham Bay", /Taylor Dock/],
-    [next, "Camano Island", /rowboat/],
+  const shore = page.getByRole("button", { name: "Scene 3 of 4" });
+  for (const [control, position, description] of [
+    [previous, 4, /campfire/],
+    [next, 1, /train/],
+    [next, 2, /boardwalk/],
+    [shore, 3, /driftwood/],
   ] as const) {
     await control.press("Enter");
-    await expect(page.getByText(name, { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: `Scene ${position} of 4` }),
+    ).toHaveAttribute("aria-pressed", "true");
     await expect
       .poll(() =>
         page

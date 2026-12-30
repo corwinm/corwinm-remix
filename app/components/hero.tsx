@@ -17,24 +17,20 @@ import { heroHeadingLines } from "./hero-content";
 
 const scenes = [
   {
-    id: "sounder",
-    name: "Sounder North",
-    alt: "Puget Sound at sunset from the window of the Sounder train between Everett and Seattle.",
+    id: "train",
+    alt: "A train curves along the water as a ferry crosses the sound at sunset.",
   },
   {
-    id: "bellingham",
-    name: "Bellingham Bay",
-    alt: "The boardwalk at Taylor Dock stretching out over Bellingham Bay at dusk.",
+    id: "boardwalk",
+    alt: "Lanterns along a boardwalk reflected in the bay at dusk.",
   },
   {
-    id: "camano",
-    name: "Camano Island",
-    alt: "A red rowboat and driftwood on the shore of Camano Island.",
+    id: "shore",
+    alt: "Sunlight on a driftwood beach beneath a leaning madrone tree.",
   },
   {
-    id: "highway20",
-    name: "Highway 20",
-    alt: "A tent and campfire beside a lake off Highway 20 in the North Cascades.",
+    id: "camp",
+    alt: "A glowing tent and campfire beside a mountain lake under the stars.",
   },
 ];
 
@@ -56,7 +52,7 @@ function Location() {
   return (
     <p className="home-location">
       <MapPin size={16} aria-hidden />
-      {publicProfile.city}, WA{" "}
+      Pacific Northwest
       {time && (
         <>
           <span aria-hidden>/</span>
@@ -88,7 +84,7 @@ export default function Hero() {
           <i />
           <i />
         </div>
-        {scene.id === "highway20" && (
+        {scene.id === "camp" && (
           <div className="firelight" aria-hidden="true">
             <i />
             <i />
@@ -132,16 +128,18 @@ export default function Hero() {
           >
             <ChevronLeft aria-hidden size={18} />
           </button>
-          <span aria-live="polite" aria-atomic="true">
-            {scene.name}
-            <span className="scene-progress" aria-hidden="true">
-              {scenes.map(({ id }) => (
-                <i
-                  key={id}
-                  className={scene.id === id ? "current" : undefined}
-                />
-              ))}
-            </span>
+          {scenes.map(({ id }, i) => (
+            <button
+              key={id}
+              type="button"
+              className="scene-marker"
+              aria-label={`Scene ${i + 1} of ${scenes.length}`}
+              aria-pressed={index === i}
+              onClick={() => setIndex(i)}
+            />
+          ))}
+          <span className="sr-only" aria-live="polite" aria-atomic="true">
+            {scene.alt}
           </span>
           <button type="button" aria-label="Next scene" onClick={() => step(1)}>
             <ChevronRight aria-hidden size={18} />

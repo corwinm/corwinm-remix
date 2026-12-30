@@ -25,7 +25,6 @@ describe("about section content", () => {
       publicProfile.employer.url,
       publicProfile.employer.name,
       publicProfile.jobTitle,
-      publicProfile.city,
       "since 2014",
       "frontend platforms",
       "AI agents",

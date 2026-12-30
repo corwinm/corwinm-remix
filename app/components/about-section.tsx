@@ -12,9 +12,9 @@ export default function AboutSection() {
           Today I’m a {publicProfile.jobTitle} at{" "}
           <ProfileLink href={publicProfile.employer.url}>
             {publicProfile.employer.name}
-          </ProfileLink>{" "}
-          in {publicProfile.city}. I design frontend platforms, lead engineering
-          teams, and coach developers on working with AI agents.
+          </ProfileLink>
+          . I design frontend platforms, lead engineering teams, and coach
+          developers on working with AI agents.
         </p>
         <p>
           I built{" "}
