@@ -191,12 +191,14 @@
     display: none;
   }
 }
-@media (max-width: 660px) {
+@media (max-width: 540px), (max-width: 660px) and (height > 500px) {
   .article-banner .page-label {
     gap: 12px;
     font-size: 12px;
     justify-content: center;
   }
+}
+@media (max-width: 660px) {
   .post-grid {
     grid-template-columns: 1fr;
     max-width: 460px;

@@ -116,6 +116,9 @@
   }
 }
 @media screen and (max-width: 390px) {
+  .resume-banner .home-actions {
+    margin-top: 14px;
+  }
   .resume-banner .pixel-button {
     font-size: 13px;
     padding-inline: 10px;

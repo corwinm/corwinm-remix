@@ -127,15 +127,16 @@ body:not([data-hydrated]) :is(.soundtrack, .scenes) {
 }
 .landscape {
   position: absolute;
-  inset: auto 0 0;
+  inset: auto 0 0 auto;
   z-index: -2;
-  width: 100%;
-  height: min(100%, 60vw);
+  /* Keep the campfire and its overlay in the same 2:1 coordinate space. */
+  aspect-ratio: 2;
+  height: clamp(50vw, 100%, 55vw);
 }
 .landscape img {
   width: 100%;
   height: 100%;
-  object-fit: fill;
+  object-fit: cover;
   mask-image: linear-gradient(transparent, black 9%);
 }
 .home-hero::before {
@@ -422,7 +423,7 @@ body:not([data-hydrated]) :is(.soundtrack, .scenes) {
     min-height: 50px;
   }
 }
-@media (max-width: 760px), (max-aspect-ratio: 1/1) and (max-width: 1024px) {
+@media (max-width: 760px), (orientation: portrait) and (max-width: 1024px) {
   .site-header {
     min-height: 80px;
     gap: 5vw;
@@ -433,20 +434,20 @@ body:not([data-hydrated]) :is(.soundtrack, .scenes) {
   .site-brand span {
     display: none;
   }
+}
+@media (max-width: 540px),
+  (max-width: 760px) and (height > 500px),
+  (orientation: portrait) and (max-width: 1024px) {
   .home-hero {
-    min-height: clamp(640px, 100svh, 1180px);
+    min-height: clamp(568px, 100svh, 1180px);
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: 100px 0 clamp(326px, 54svh, 102vw);
+    padding: clamp(80px, 14svh, 100px) 0 clamp(260px, 50svh, 102vw);
   }
   .landscape {
-    height: min(115vw, 60svh);
-    min-height: 360px;
-    width: auto;
-    aspect-ratio: 2;
-    inset: auto -2% 0 auto;
-    min-width: 100%;
+    height: max(320px, 51vw, min(115vw, 60svh));
+    right: -2%;
   }
   .landscape img {
     mask-image: linear-gradient(transparent 1%, black 29%);
@@ -976,15 +977,15 @@ body:not([data-hydrated]) :is(.share-page, .print-resume) {
       linear-gradient(90deg, #050c20db 30%, #050c20a8 54%, transparent 75%);
   }
 }
-@media (max-width: 660px) {
+@media (max-width: 540px), (max-width: 660px) and (height > 500px) {
   .page-banner {
-    padding: 110px 0 clamp(250px, 68vw, 350px);
+    padding: clamp(82px, 14svh, 110px) 0 min(68vw, 350px);
     min-height: 0;
     text-align: center;
   }
   .banner-art {
     width: 100%;
-    height: clamp(260px, 70vw, 360px);
+    height: min(70vw, 360px);
     inset: auto 0 0;
     object-position: 95% 50%;
     mask-image: linear-gradient(transparent, black 30%);
@@ -1005,6 +1006,8 @@ body:not([data-hydrated]) :is(.share-page, .print-resume) {
   .error-banner .pixel-button {
     margin-inline: auto;
   }
+}
+@media (max-width: 660px) {
   .site-footer {
     flex-wrap: wrap;
     gap: 12px;
@@ -1014,6 +1017,67 @@ body:not([data-hydrated]) :is(.share-page, .print-resume) {
     order: -1;
     width: 100%;
     justify-content: center;
+  }
+}
+/* Short phone screens have room for the illustration beside the copy. */
+@media (540px < width <= 1000px) and (max-height: 500px) {
+  .site-header {
+    min-height: 64px;
+  }
+  .home-hero {
+    min-height: max(100svh, 320px);
+    padding-block: 64px 56px;
+  }
+  .landscape {
+    bottom: min(0px, 50% - 25vw);
+  }
+  .home-hero::before {
+    background:
+      linear-gradient(
+        #02091ebf,
+        transparent 30%,
+        transparent 80%,
+        var(--night)
+      ),
+      linear-gradient(90deg, #030c2599 40%, transparent 66%);
+  }
+  .home-intro h1 {
+    font-size: min(8.45vw, 19svh);
+    margin-block: 10px;
+  }
+  .home-location,
+  .scenes {
+    font-size: 12px;
+  }
+  .roles {
+    font-size: clamp(14px, 2.1vw, 18px);
+  }
+  .home-actions {
+    margin-top: 18px;
+    gap: 10px;
+  }
+  .home-actions .pixel-button {
+    min-height: 44px;
+    font-size: 14px;
+    padding-inline: 12px;
+  }
+  .hero-bottom {
+    bottom: 6px;
+  }
+  .page-banner {
+    min-height: clamp(300px, 42vw, 100svh);
+    padding-block: 72px 16px;
+  }
+  .page-banner h1 {
+    font-size: clamp(42px, 7vw, 64px);
+  }
+  .page-banner .page-label {
+    font-size: 12px;
+    margin-bottom: 10px;
+  }
+  .banner-copy > p {
+    margin-top: 10px;
+    font-size: 15px;
   }
 }
 @media print {

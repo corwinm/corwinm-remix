@@ -285,6 +285,40 @@ test("the mobile hero fits narrow screens and respects reduced motion", async ({
   await expect(page.locator("#contact")).toBeInViewport();
 });
 
+test("phone rotation preserves scene proportions and keeps the controls visible", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  for (const [width, height] of [
+    [390, 844],
+    [844, 390],
+    [844, 320],
+    [667, 375],
+    [320, 568],
+    [568, 320],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height });
+    // The animated embers are positioned relative to the full artwork.
+    const ratios = await page
+      .locator(".landscape img")
+      .evaluate((image: HTMLImageElement) => {
+        const rect = image.getBoundingClientRect();
+        return [
+          rect.width / rect.height,
+          image.naturalWidth / image.naturalHeight,
+        ];
+      });
+    expect(ratios[0], `${width}×${height}`).toBeCloseTo(ratios[1], 2);
+    await expect(
+      page.getByRole("button", { name: "Next scene" }),
+    ).toBeInViewport({ ratio: 1 });
+    await expect(page.locator(".home-actions")).toBeInViewport({ ratio: 1 });
+  }
+});
+
 test.describe("static portfolio", () => {
   test.use({ javaScriptEnabled: false });
   test("keeps navigation and disclosures usable without interactive media", async ({
@@ -349,7 +383,6 @@ test("sound stays under visitor control across page changes", async ({
 test("interior pages fit on small phones, including the full resume", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 320, height: 680 });
   for (const path of [
     "/blog",
     "/blog/arashi",
@@ -358,6 +391,7 @@ test("interior pages fit on small phones, including the full resume", async ({
     "/wishlist",
     "/resume",
   ]) {
+    await page.setViewportSize({ width: 320, height: 680 });
     await page.goto(path);
     await page.evaluate(() => document.fonts.ready);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -366,6 +400,11 @@ test("interior pages fit on small phones, including the full resume", async ({
       await page.evaluate(() => document.documentElement.scrollWidth),
       path,
     ).toBe(320);
+    const banner = page.locator(".banner-art");
+    await expect(banner).toHaveCSS("object-fit", "cover");
+    await page.setViewportSize({ width: 680, height: 320 });
+    await expect(banner).toHaveCSS("object-fit", "cover");
+    await expect(banner).toBeInViewport({ ratio: 1 });
   }
   await expect(
     page.getByRole("heading", { name: "Professional Experience" }),
