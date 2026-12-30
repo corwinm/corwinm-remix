@@ -63,7 +63,6 @@ export default function Header() {
         aria-label={publicProfile.name + " home"}
       >
         <img src="/campfire.svg" width={36} height={36} alt="" />
-        <span>corwinm</span>
       </Link>
       <nav aria-label="Main">
         <Link to="/#projects">Projects</Link>

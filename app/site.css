@@ -66,8 +66,7 @@ html {
   font-weight: 500;
 }
 .site-brand {
-  font: 36px/0.9 var(--pixel);
-  gap: 9px;
+  min-height: 44px;
   margin-right: auto;
 }
 .site-header nav {
@@ -82,9 +81,11 @@ html {
 }
 .site-header nav a:hover,
 .home-social a:hover,
-.scenes button:hover,
-.site-brand:hover {
+.scenes button:hover {
   color: var(--peach);
+}
+.site-brand:hover img {
+  filter: brightness(1.2);
 }
 .soundtrack {
   position: relative;
@@ -430,9 +431,6 @@ body:not([data-hydrated]) :is(.soundtrack, .scenes) {
   }
   .site-header nav {
     gap: 5vw;
-  }
-  .site-brand span {
-    display: none;
   }
 }
 @media (max-width: 540px),
