@@ -135,6 +135,11 @@ body:not([data-hydrated]) :is(.soundtrack, .scenes) {
   aspect-ratio: 2;
   height: clamp(50vw, 100%, 55vw);
 }
+/* Keep the lamp clear of the end of the headline. */
+.landscape[data-scene="office"] {
+  right: -6%;
+  mask-image: linear-gradient(to right, transparent, black 12%);
+}
 /* Leave room for the controls below the chair and keep the glow aligned. */
 .landscape[data-scene="camp"] {
   bottom: 24px;
@@ -461,6 +466,11 @@ body:not([data-hydrated]) :is(.soundtrack, .scenes) {
   .landscape {
     height: max(320px, 51vw, min(115vw, 60svh));
     right: -2%;
+  }
+  /* Center the desk between the LED lamp and the coffee mug. */
+  .landscape[data-scene="office"] {
+    right: 0;
+    translate: max(0px, 27% - 50vw) 0;
   }
   /* Frame the ferry and leading train cars together on narrow screens. */
   .landscape[data-scene="train"] {
