@@ -66,6 +66,9 @@ html {
   font-weight: 500;
 }
 .site-brand {
+  font: 30px/1 var(--pixel);
+  white-space: nowrap;
+  gap: 10px;
   min-height: 44px;
   margin-right: auto;
 }
@@ -81,11 +84,9 @@ html {
 }
 .site-header nav a:hover,
 .home-social a:hover,
-.scenes button:hover {
+.scenes button:hover,
+.site-brand:hover {
   color: var(--peach);
-}
-.site-brand:hover img {
-  filter: brightness(1.2);
 }
 .soundtrack {
   position: relative;
@@ -427,10 +428,14 @@ body:not([data-hydrated]) :is(.soundtrack, .scenes) {
 @media (max-width: 760px), (orientation: portrait) and (max-width: 1024px) {
   .site-header {
     min-height: 80px;
-    gap: 5vw;
+    gap: 2.5vw;
+  }
+  .site-brand {
+    font-size: 25px;
+    gap: 6px;
   }
   .site-header nav {
-    gap: 5vw;
+    gap: 2.5vw;
   }
 }
 @media (max-width: 540px),
@@ -505,6 +510,11 @@ body:not([data-hydrated]) :is(.soundtrack, .scenes) {
     width: 13ch;
   }
 }
+@media (max-width: 600px) {
+  .site-brand img {
+    display: none;
+  }
+}
 @media (max-width: 540px) {
   .site-header nav a[href="/#experience"] {
     display: none;
@@ -514,11 +524,12 @@ body:not([data-hydrated]) :is(.soundtrack, .scenes) {
     gap: 0;
   }
   .site-header nav {
-    gap: 6vw;
+    gap: 3.5vw;
     font-size: 14px;
   }
   .site-brand {
     margin-right: 0;
+    font-size: clamp(18px, 5.6vw, 26px);
   }
   .soundtrack button {
     border: none;
@@ -543,7 +554,8 @@ body:not([data-hydrated]) :is(.soundtrack, .scenes) {
     width: 92%;
   }
   .site-header nav {
-    gap: 4vw;
+    gap: 3vw;
+    font-size: 13px;
   }
   .home-social {
     gap: 2px;
@@ -701,22 +713,10 @@ body:not([data-hydrated]) :is(.soundtrack, .scenes) {
 }
 .home-about {
   display: grid;
-  grid-template-columns: 224px 1fr;
-  gap: clamp(36px, 5vw, 96px);
-  align-items: center;
-}
-.home-about img {
-  border-radius: 6px;
-  box-shadow:
-    6px 6px #be7459,
-    12px 12px #453753;
-}
-.home-about p {
-  max-width: 68ch;
-  font-size: clamp(17px, 1.45vw, 21px);
-}
-.home-about p + p {
-  margin-top: 16px;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(36px, 5vw, 80px);
+  font-size: clamp(17px, 1.4vw, 20px);
+  text-wrap: pretty;
 }
 .career {
   margin-bottom: 24px;
@@ -782,9 +782,6 @@ body:not([data-hydrated]) :is(.soundtrack, .scenes) {
   .home-section {
     width: 89%;
   }
-  .home-about {
-    grid-template-columns: 160px 1fr;
-  }
   .project-grid {
     gap: 16px;
   }
@@ -800,8 +797,8 @@ body:not([data-hydrated]) :is(.soundtrack, .scenes) {
   .home-about {
     grid-template-columns: 1fr;
   }
-  .home-about img {
-    width: 135px;
+  .home-about {
+    gap: 16px;
   }
   .career summary {
     grid-template-columns: 1fr auto;

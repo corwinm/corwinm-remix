@@ -5,12 +5,6 @@ const readComponent = (fileName: string) =>
   readFileSync(new URL(`./${fileName}`, import.meta.url), "utf8");
 
 describe("homepage decorative media", () => {
-  it("gives the profile portrait a descriptive accessible name", () => {
-    expect(readComponent("profile-image.tsx")).toContain(
-      "alt={`Portrait of ${publicProfile.name}`}",
-    );
-  });
-
   it("hides decorative external-link icons from assistive technology", () => {
     const projectSource = readComponent("projects-section.tsx");
     const socialSource = readComponent("social-links.tsx");

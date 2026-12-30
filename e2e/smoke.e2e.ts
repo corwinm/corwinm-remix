@@ -297,10 +297,14 @@ test("phone rotation preserves scene proportions and keeps the controls visible"
     [844, 320],
     [667, 375],
     [320, 568],
+    [541, 320],
     [568, 320],
     [390, 844],
   ]) {
     await page.setViewportSize({ width, height });
+    const brand = page.getByRole("link", { name: "Corwin W. Marsh home" });
+    await expect(brand).toHaveText("Corwin W. Marsh");
+    await expect(brand).toBeInViewport({ ratio: 1 });
     // The animated embers are positioned relative to the full artwork.
     const ratios = await page
       .locator(".landscape img")
