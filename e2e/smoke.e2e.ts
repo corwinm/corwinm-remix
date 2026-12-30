@@ -262,27 +262,41 @@ test("scenes cycle on request and music starts only after activation", async ({
   await expect(page.locator("audio")).toHaveJSProperty("paused", true);
 });
 
-test("rain runs only in the office and follows changes to reduced motion", async ({
+test("scene effects follow the selected artwork and reduced motion", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   await expect(page.locator("body")).toHaveAttribute("data-hydrated", "");
-  const rain = page.locator(".office-rain");
-  const isRaining = () =>
-    rain.evaluate((pane) =>
-      pane
-        .getAnimations({ subtree: true })
-        .some((a) => a.playState === "running"),
-    );
-  await expect.poll(isRaining).toBe(true);
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect.poll(isRaining).toBe(false);
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.getByRole("button", { name: "Next scene" }).click();
-  await expect(rain).toHaveCount(0);
-  await page.getByRole("button", { name: "Previous scene" }).click();
-  await expect.poll(isRaining).toBe(true);
+  const effects = () =>
+    page.locator(".landscape").evaluate((scene) => {
+      const animations = scene.getAnimations({ subtree: true });
+      return [
+        ...new Set(
+          animations
+            .filter(
+              (a): a is CSSAnimation =>
+                a instanceof CSSAnimation && a.playState === "running",
+            )
+            .map((a) => a.animationName),
+        ),
+      ].sort();
+    });
+
+  for (const expected of [
+    ["rainfall"],
+    ["rainfall", "trickle"],
+    ["ripple", "shore-break"],
+    ["ember", "glow", "twinkle"],
+  ]) {
+    await expect.poll(effects).toEqual(expected);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect.poll(effects).toEqual([]);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await expect.poll(effects).toEqual(expected);
+    await page.getByRole("button", { name: "Next scene" }).click();
+  }
+  await expect.poll(effects).toEqual(["rainfall"]);
 });
 
 test("the mobile hero fits narrow screens and respects reduced motion", async ({

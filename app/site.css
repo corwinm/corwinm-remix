@@ -356,20 +356,34 @@ body:not([data-hydrated]) :is(.soundtrack, .scenes) {
   left: 53%;
   animation-delay: -2s;
 }
+.shore-water {
+  display: none;
+}
 @media (prefers-reduced-motion: no-preference) {
-  /* Match the mask's viewBox to the window in the 1774 × 887 scene. */
-  .office-rain {
+  /* Each mask uses the coordinates of its pane in the 1774 × 887 artwork. */
+  .window-rain {
     position: absolute;
+    overflow: hidden;
+    mask-size: 100% 100%;
+    mask-repeat: no-repeat;
+  }
+  [data-scene="office"] .window-rain {
     left: calc(1086 / 1774 * 100%);
     top: calc(78 / 887 * 100%);
     width: calc(664 / 1774 * 100%);
     height: calc(412 / 887 * 100%);
-    overflow: hidden;
-    mask: url("./assets/office-window.svg") center / 100% 100% no-repeat;
+    mask-image: url("./assets/office-window.svg");
+  }
+  [data-scene="train"] .window-rain {
+    top: 0;
+    right: 0;
+    width: calc(1086 / 1774 * 100%);
+    height: calc(780 / 887 * 100%);
+    mask-image: url("./assets/train-window.svg");
   }
   /* Each layer falls by one tile before looping. */
-  .office-rain::before,
-  .office-rain::after {
+  .window-rain::before,
+  .window-rain::after {
     content: "";
     position: absolute;
     inset: 0 0 -100%;
@@ -379,10 +393,83 @@ body:not([data-hydrated]) :is(.soundtrack, .scenes) {
     opacity: 0.38;
     animation: rainfall 0.64s linear infinite;
   }
-  .office-rain::before {
+  .window-rain::before {
     --rows: 3;
     opacity: 0.24;
     animation-duration: 0.91s;
+  }
+  [data-scene="train"] .window-rain::after {
+    --rows: 4;
+    opacity: 0.28;
+  }
+  [data-scene="train"] .window-rain::before {
+    --rows: 5;
+    opacity: 0.16;
+  }
+  /* Beads catch the sunset as they collect and slide down the glass. */
+  .window-rain i {
+    position: absolute;
+    top: -10%;
+    left: 8%;
+    width: 0.3%;
+    height: 10%;
+    background: linear-gradient(transparent, #c2ccff55 90%, #ffce9c);
+    animation: trickle 5.2s infinite;
+  }
+  .window-rain i:nth-child(2) {
+    left: 27%;
+    --catch: 580%;
+    animation-duration: 6.4s;
+    animation-delay: -3s;
+  }
+  .window-rain i:nth-child(3) {
+    left: 39%;
+    animation-delay: -1.6s;
+  }
+  .window-rain i:nth-child(4) {
+    left: 57%;
+    --catch: 450%;
+    animation-duration: 4.6s;
+    animation-delay: -3.5s;
+  }
+  .window-rain i:nth-child(5) {
+    left: 72%;
+    --catch: 650%;
+    animation-duration: 7.1s;
+    animation-delay: -1.2s;
+  }
+  .window-rain i:nth-child(6) {
+    left: 89%;
+    animation-delay: -4s;
+  }
+  .shore-water {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    shape-rendering: crispEdges;
+  }
+  .shore-water path {
+    animation: ripple 2.4s linear infinite;
+  }
+  .shore-water path:nth-child(2) {
+    animation-delay: -1.3s;
+  }
+  .shore-water path:nth-child(3) {
+    animation-duration: 1.8s;
+    animation-delay: -0.4s;
+  }
+  .shore-water path:nth-child(4) {
+    animation-duration: 2.9s;
+    animation-delay: -2s;
+  }
+  .shore-water .shallows path {
+    animation-direction: reverse;
+  }
+  .shore-water .waterline path {
+    animation-name: shore-break;
+    animation-duration: 3.8s;
   }
   .sparkles i {
     animation: twinkle 4s steps(4) infinite;
@@ -407,6 +494,42 @@ body:not([data-hydrated]) :is(.soundtrack, .scenes) {
   }
   to {
     transform: translateY(0);
+  }
+}
+@keyframes trickle {
+  30% {
+    transform: translateY(var(--catch, 320%));
+  }
+  45% {
+    transform: translateY(calc(var(--catch, 320%) + 25%));
+  }
+  83%,
+  100% {
+    transform: translateY(1100%);
+  }
+}
+@keyframes ripple {
+  from {
+    transform: translate(-14px, -2px);
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.86;
+  }
+  to {
+    transform: translate(14px, 3px);
+    opacity: 0;
+  }
+}
+@keyframes shore-break {
+  0%,
+  100% {
+    transform: translate(-6px, -8px);
+    opacity: 0;
+  }
+  43% {
+    transform: translate(1px, 1px);
+    opacity: 0.92;
   }
 }
 @keyframes arrive {

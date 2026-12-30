@@ -14,6 +14,7 @@ import {
 import { useEffect, useState } from "react";
 import { publicProfile } from "~/content/profile";
 import { heroHeadingLines } from "./hero-content";
+import ShoreWater from "./shore-water";
 
 const scenes = [
   {
@@ -22,7 +23,7 @@ const scenes = [
   },
   {
     id: "train",
-    alt: "A train curves along the water as a ferry crosses the sound at sunset.",
+    alt: "Through a rain-streaked train window, a ferry crosses the sound at sunset.",
   },
   {
     id: "shore",
@@ -78,8 +79,19 @@ export default function Hero() {
           fetchPriority="high"
         />
         {scene.id === "office" && (
-          <div className="office-rain" aria-hidden="true" />
+          <div className="window-rain" aria-hidden="true" />
         )}
+        {scene.id === "train" && (
+          <div className="window-rain" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+            <i />
+            <i />
+            <i />
+          </div>
+        )}
+        {scene.id === "shore" && <ShoreWater />}
         {scene.id === "camp" && (
           <>
             <div className="sparkles" aria-hidden="true">
