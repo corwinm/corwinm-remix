@@ -262,6 +262,29 @@ test("scenes cycle on request and music starts only after activation", async ({
   await expect(page.locator("audio")).toHaveJSProperty("paused", true);
 });
 
+test("rain runs only in the office and follows changes to reduced motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await expect(page.locator("body")).toHaveAttribute("data-hydrated", "");
+  const rain = page.locator(".office-rain");
+  const isRaining = () =>
+    rain.evaluate((pane) =>
+      pane
+        .getAnimations({ subtree: true })
+        .some((a) => a.playState === "running"),
+    );
+  await expect.poll(isRaining).toBe(true);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(isRaining).toBe(false);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.getByRole("button", { name: "Next scene" }).click();
+  await expect(rain).toHaveCount(0);
+  await page.getByRole("button", { name: "Previous scene" }).click();
+  await expect.poll(isRaining).toBe(true);
+});
+
 test("the mobile hero fits narrow screens and respects reduced motion", async ({
   page,
 }) => {
@@ -310,7 +333,7 @@ test("phone rotation preserves scene proportions and keeps the controls visible"
     const brand = page.getByRole("link", { name: "Corwin W. Marsh home" });
     await expect(brand).toHaveText("Corwin W. Marsh");
     await expect(brand).toBeInViewport({ ratio: 1 });
-    // The animated embers are positioned relative to the full artwork.
+    // The rain and embers are positioned relative to the full artwork.
     const ratios = await page
       .locator(".landscape img")
       .evaluate((image: HTMLImageElement) => {

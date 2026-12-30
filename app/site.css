@@ -131,7 +131,7 @@ body:not([data-hydrated]) :is(.soundtrack, .scenes) {
   position: absolute;
   inset: auto 0 0 auto;
   z-index: -2;
-  /* Keep the campfire and its overlay in the same 2:1 coordinate space. */
+  /* Keep the artwork and its effects in the same 2:1 coordinate space. */
   aspect-ratio: 2;
   height: clamp(50vw, 100%, 55vw);
 }
@@ -357,6 +357,33 @@ body:not([data-hydrated]) :is(.soundtrack, .scenes) {
   animation-delay: -2s;
 }
 @media (prefers-reduced-motion: no-preference) {
+  /* Match the mask's viewBox to the window in the 1774 × 887 scene. */
+  .office-rain {
+    position: absolute;
+    left: calc(1086 / 1774 * 100%);
+    top: calc(78 / 887 * 100%);
+    width: calc(664 / 1774 * 100%);
+    height: calc(412 / 887 * 100%);
+    overflow: hidden;
+    mask: url("./assets/office-window.svg") center / 100% 100% no-repeat;
+  }
+  /* Each layer falls by one tile before looping. */
+  .office-rain::before,
+  .office-rain::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 -100%;
+    --rows: 2;
+    background-image: url("./assets/rain.svg");
+    background-size: calc(200% / var(--rows)) calc(100% / var(--rows));
+    opacity: 0.38;
+    animation: rainfall 0.64s linear infinite;
+  }
+  .office-rain::before {
+    --rows: 3;
+    opacity: 0.24;
+    animation-duration: 0.91s;
+  }
   .sparkles i {
     animation: twinkle 4s steps(4) infinite;
   }
@@ -372,6 +399,14 @@ body:not([data-hydrated]) :is(.soundtrack, .scenes) {
   }
   .cursor-block {
     animation: twinkle 1.5s steps(2) 3;
+  }
+}
+@keyframes rainfall {
+  from {
+    transform: translateY(calc(-100% / var(--rows)));
+  }
+  to {
+    transform: translateY(0);
   }
 }
 @keyframes arrive {

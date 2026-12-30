@@ -77,6 +77,9 @@ export default function Hero() {
           alt={scene.alt}
           fetchPriority="high"
         />
+        {scene.id === "office" && (
+          <div className="office-rain" aria-hidden="true" />
+        )}
         {scene.id === "camp" && (
           <>
             <div className="sparkles" aria-hidden="true">
