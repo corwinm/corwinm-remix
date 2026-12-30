@@ -26,7 +26,7 @@ const scenes = [
   },
   {
     id: "shore",
-    alt: "Sunlight on a driftwood beach beneath a leaning madrone tree.",
+    alt: "A bearded man sits on a driftwood log, looking out across the sunlit water.",
   },
   {
     id: "camp",

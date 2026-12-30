@@ -1032,6 +1032,10 @@ body:not([data-hydrated]) :is(.share-page, .print-resume) {
   .landscape {
     bottom: min(0px, 50% - 25vw);
   }
+  /* Keep the seated figure above the scene controls. */
+  .landscape[data-scene="shore"] {
+    bottom: clamp(-4svh, 50% - 25vw, 0px);
+  }
   .home-hero::before {
     background:
       linear-gradient(
