@@ -17,19 +17,24 @@ import { heroHeadingLines } from "./hero-content";
 
 const scenes = [
   {
-    id: "rainier",
-    name: "Mount Rainier",
-    alt: "A programmer by a campfire overlooking Mount Rainier at sunset.",
+    id: "sounder",
+    name: "Sounder North",
+    alt: "Puget Sound at sunset from the window of the Sounder train between Everett and Seattle.",
   },
   {
-    id: "seattle",
-    name: "Seattle rain",
-    alt: "A desk and a sleeping cat by a rainy window overlooking Seattle.",
+    id: "bellingham",
+    name: "Bellingham Bay",
+    alt: "The boardwalk at Taylor Dock stretching out over Bellingham Bay at dusk.",
   },
   {
-    id: "coast",
-    name: "Pacific coast",
-    alt: "A stargazer beneath the northern lights on the Pacific coast.",
+    id: "camano",
+    name: "Camano Island",
+    alt: "A red rowboat and driftwood on the shore of Camano Island.",
+  },
+  {
+    id: "highway20",
+    name: "Highway 20",
+    alt: "A tent and campfire beside a lake off Highway 20 in the North Cascades.",
   },
 ];
 
@@ -83,11 +88,13 @@ export default function Hero() {
           <i />
           <i />
         </div>
-        <div className="firelight" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </div>
+        {scene.id === "highway20" && (
+          <div className="firelight" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </div>
+        )}
       </div>
       <div className="home-intro site-width">
         <Location />
@@ -127,6 +134,14 @@ export default function Hero() {
           </button>
           <span aria-live="polite" aria-atomic="true">
             {scene.name}
+            <span className="scene-progress" aria-hidden="true">
+              {scenes.map(({ id }) => (
+                <i
+                  key={id}
+                  className={scene.id === id ? "current" : undefined}
+                />
+              ))}
+            </span>
           </span>
           <button type="button" aria-label="Next scene" onClick={() => step(1)}>
             <ChevronRight aria-hidden size={18} />

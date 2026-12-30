@@ -149,17 +149,17 @@ body:not([data-hydrated]) :is(.soundtrack, .scenes) {
   background:
     linear-gradient(
       to bottom,
-      #02091e70,
-      transparent 20%,
-      transparent 82%,
+      #02091ece,
+      transparent 22%,
+      transparent 78%,
       var(--night)
     ),
     linear-gradient(
       to right,
       #030c2540,
       #030c25aa 39%,
-      #030c2577 51%,
-      transparent 65%
+      #030c2599 53%,
+      transparent 66%
     );
 }
 .home-location {
@@ -275,9 +275,23 @@ body:not([data-hydrated]) :is(.soundtrack, .scenes) {
   color: #eef0fe;
   text-shadow: 1px 1px 4px #030a1b;
 }
-.scenes span {
+.scenes > span {
   text-align: center;
   width: 14ch;
+}
+.scene-progress {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 7px;
+}
+.scene-progress i {
+  width: 12px;
+  height: 3px;
+  background: #ffffff66;
+}
+.scene-progress .current {
+  background: var(--peach);
 }
 .scenes button {
   width: 44px;
@@ -314,14 +328,14 @@ body:not([data-hydrated]) :is(.soundtrack, .scenes) {
   top: 7%;
   animation-delay: -0.6s;
 }
-[data-scene="seattle"] .sparkles,
-.landscape:not([data-scene="rainier"]) .firelight {
+[data-scene="sounder"] .sparkles,
+[data-scene="camano"] .sparkles {
   display: none;
 }
 .firelight {
   position: absolute;
-  top: 70%;
-  left: 90.5%;
+  top: 73%;
+  left: 78.6%;
   width: 15%;
   aspect-ratio: 1;
   translate: -50% -50%;
@@ -452,11 +466,16 @@ body:not([data-hydrated]) :is(.soundtrack, .scenes) {
     height: max(320px, 51vw, min(115vw, 60svh));
     right: -2%;
   }
+  /* Frame the ferry and leading train cars together on narrow screens. */
+  .landscape[data-scene="sounder"] {
+    right: 0;
+    translate: max(0px, 29.5% - 50vw) 0;
+  }
   .landscape img {
     mask-image: linear-gradient(transparent 1%, black 29%);
   }
   .home-hero::before {
-    background: linear-gradient(to top, var(--night), transparent 17%);
+    background: linear-gradient(to top, var(--night), transparent 19%);
   }
   .home-intro {
     text-align: center;
@@ -505,9 +524,6 @@ body:not([data-hydrated]) :is(.soundtrack, .scenes) {
   .scenes {
     font-size: 13px;
     gap: 0;
-  }
-  .scenes span {
-    width: 13ch;
   }
 }
 @media (max-width: 600px) {
@@ -1034,7 +1050,7 @@ body:not([data-hydrated]) :is(.share-page, .print-resume) {
         transparent 80%,
         var(--night)
       ),
-      linear-gradient(90deg, #030c2599 40%, transparent 66%);
+      linear-gradient(90deg, #030c2599 50%, transparent 66%);
   }
   .home-intro h1 {
     font-size: min(8.45vw, 19svh);

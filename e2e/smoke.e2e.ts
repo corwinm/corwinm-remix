@@ -182,7 +182,9 @@ test("page artwork loads and stays unique across the site", async ({
 
   await page.goto("/");
   await expect(page.locator("body")).toHaveAttribute("data-hydrated", "");
-  for (let i = 0; i < 3; i++) {
+  const sceneCount = await page.locator(".scene-progress i").count();
+  expect(sceneCount).toBe(4);
+  for (let i = 0; i < sceneCount; i++) {
     if (i > 0) await page.getByRole("button", { name: "Next scene" }).click();
     await record(page.locator(".landscape img"), "/");
   }
@@ -219,17 +221,15 @@ test("landscapes cycle on request and music starts only after activation", async
   });
   await page.goto("/");
   await expect(page.locator("body")).toHaveAttribute("data-hydrated", "");
-  expect(requests).toContain("/scenes/rainier.webp");
-  expect(requests).not.toContain("/scenes/seattle.webp");
-  expect(requests).not.toContain("/scenes/coast.webp");
-  expect(requests).not.toContain("/scenes/twilight.mp3");
+  expect(requests).toEqual(["/scenes/sounder.webp"]);
 
   const next = page.getByRole("button", { name: "Next scene" });
   const previous = page.getByRole("button", { name: "Previous scene" });
   for (const [control, name, description] of [
-    [previous, "Pacific coast", /northern lights/],
-    [next, "Mount Rainier", /campfire/],
-    [next, "Seattle rain", /rainy window/],
+    [previous, "Highway 20", /campfire/],
+    [next, "Sounder North", /Everett and Seattle/],
+    [next, "Bellingham Bay", /Taylor Dock/],
+    [next, "Camano Island", /rowboat/],
   ] as const) {
     await control.press("Enter");
     await expect(page.getByText(name, { exact: true })).toBeVisible();
