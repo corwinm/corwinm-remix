@@ -430,9 +430,10 @@ test.describe("static portfolio", () => {
     await expect(page.getByText(/Designed for multi-repo/)).toBeVisible();
     await page.getByText("Slalom", { exact: true }).last().click();
     await expect(page.getByText(/Manage 5 direct reports/)).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: "View resume" }),
-    ).toHaveAttribute("href", "/resume");
+    const resume = page.getByRole("link", { name: "View resume (PDF)" });
+    await expect(resume).toHaveAttribute("href", "/resume.pdf");
+    await expect(resume).not.toHaveAttribute("download");
+    await expect(page.locator('a[href="/resume"]')).toHaveCount(0);
   });
 });
 

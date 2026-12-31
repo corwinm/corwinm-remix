@@ -1,5 +1,4 @@
-import { ArrowDownToLine, ArrowUpRight } from "lucide-react";
-import { Link } from "react-router";
+import { ArrowUpRight } from "lucide-react";
 import { careerRoles } from "~/content/career";
 import { publicProfile } from "~/content/profile";
 import LinkHeader from "./link-header";
@@ -26,11 +25,8 @@ export default function ExperienceSection() {
         ))}
       </div>
       <div className="home-links">
-        <Link to="/resume">
-          View resume <ArrowUpRight aria-hidden size={16} />
-        </Link>
-        <a href={publicProfile.links.resume} download>
-          Download PDF <ArrowDownToLine aria-hidden size={16} />
+        <a href={publicProfile.links.resume}>
+          View resume (PDF) <ArrowUpRight aria-hidden size={16} />
         </a>
       </div>
     </section>
