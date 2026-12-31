@@ -1056,9 +1056,6 @@ body:not([data-hydrated]) :is(.soundtrack, .scenes) {
   }
 }
 @media (width > 660px) {
-  .page-banner[data-scene="bridge"] .banner-art {
-    object-position: 80% 70%;
-  }
   .page-banner[data-scene="lost"] .banner-art {
     object-position: 67% 45%;
   }

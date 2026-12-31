@@ -8,7 +8,13 @@ export default function PageBanner({
   children,
   className = "",
 }: {
-  scene: "bookshop" | "bridge" | "gifts" | "lost" | "outage" | ArticleScene;
+  scene:
+    | "bookshop"
+    | "architecture"
+    | "gifts"
+    | "lost"
+    | "outage"
+    | ArticleScene;
   effects?: ReactNode;
   children: ReactNode;
   className?: string;

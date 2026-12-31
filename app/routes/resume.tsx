@@ -87,7 +87,7 @@ const education = [
 export default function Resume() {
   return (
     <>
-      <PageBanner scene="bridge" className="resume-banner">
+      <PageBanner scene="architecture" className="resume-banner">
         <div className="page-label">Resume</div>
         <h1>{publicProfile.name}</h1>
         <p>
