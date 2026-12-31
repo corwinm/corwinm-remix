@@ -262,26 +262,76 @@ test("scenes cycle on request and music starts only after activation", async ({
   await expect(page.locator("audio")).toHaveJSProperty("paused", true);
 });
 
+function runningEffects(artwork: Locator) {
+  return artwork.evaluate((scene) => {
+    const animations = scene.getAnimations({ subtree: true });
+    return [
+      ...new Set(
+        animations
+          .filter(
+            (a): a is CSSAnimation =>
+              a instanceof CSSAnimation && a.playState === "running",
+          )
+          .map((a) => a.animationName),
+      ),
+    ].sort();
+  });
+}
+
+test("bookshop motion follows the banner crop and stops with reduced motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/blog");
+  const banner = page.locator(".page-banner");
+  const effects = () => runningEffects(banner);
+  await expect
+    .poll(effects)
+    .toEqual(["drip", "rainfall", "ripple", "shop-glow", "splash"]);
+
+  const image = banner.locator(".banner-art");
+  await image.evaluate((img: HTMLImageElement) => img.decode());
+  for (const [width, height] of [
+    [390, 844],
+    [844, 390],
+    [1360, 800],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const offset = await image.evaluate((img: HTMLImageElement) => {
+      const art = img.getBoundingClientRect();
+      const overlay = img
+        .parentElement!.querySelector(".bookshop svg")!
+        .getBoundingClientRect();
+      const scale = Math.max(
+        art.width / img.naturalWidth,
+        art.height / img.naturalHeight,
+      );
+      const [x, y] = getComputedStyle(img)
+        .objectPosition.split(" ")
+        .map(parseFloat);
+      const w = img.naturalWidth * scale;
+      const h = img.naturalHeight * scale;
+      return Math.max(
+        Math.abs(overlay.width - w),
+        Math.abs(overlay.height - h),
+        Math.abs(overlay.left - art.left - ((art.width - w) * x) / 100),
+        Math.abs(overlay.top - art.top - ((art.height - h) * y) / 100),
+      );
+    });
+    expect(offset).toBeLessThan(1);
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(effects).toEqual([]);
+  await expect(image).toBeVisible();
+});
+
 test("scene effects follow the selected artwork and reduced motion", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   await expect(page.locator("body")).toHaveAttribute("data-hydrated", "");
-  const effects = () =>
-    page.locator(".landscape").evaluate((scene) => {
-      const animations = scene.getAnimations({ subtree: true });
-      return [
-        ...new Set(
-          animations
-            .filter(
-              (a): a is CSSAnimation =>
-                a instanceof CSSAnimation && a.playState === "running",
-            )
-            .map((a) => a.animationName),
-        ),
-      ].sort();
-    });
+  const effects = () => runningEffects(page.locator(".landscape"));
 
   for (const expected of [
     ["rainfall"],

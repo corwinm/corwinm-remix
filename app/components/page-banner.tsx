@@ -4,10 +4,12 @@ export type ArticleScene = "storm" | "workbench" | "mailbox";
 
 export default function PageBanner({
   scene,
+  effects,
   children,
   className = "",
 }: {
   scene: "bookshop" | "bridge" | "gifts" | "lost" | "outage" | ArticleScene;
+  effects?: ReactNode;
   children: ReactNode;
   className?: string;
 }) {
@@ -19,6 +21,11 @@ export default function PageBanner({
         src={`/scenes/${scene}.webp`}
         fetchPriority="high"
       />
+      {effects && (
+        <div className="banner-effects" aria-hidden="true">
+          {effects}
+        </div>
+      )}
       <div className="site-width">
         <div className="banner-copy">{children}</div>
       </div>

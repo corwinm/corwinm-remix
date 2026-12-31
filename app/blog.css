@@ -226,3 +226,111 @@
     color: black;
   }
 }
+
+/* Follow the bookshop image's cover crop, including its mobile focal point. */
+.bookshop {
+  position: absolute;
+  width: max(100%, calc(100cqh * 1983 / 793));
+  aspect-ratio: 1983 / 793;
+  top: var(--art-y);
+  left: var(--art-x);
+  translate: calc(-1 * var(--art-x)) calc(-1 * var(--art-y));
+}
+.bookshop .window-rain {
+  inset: 0 0 0 28%;
+  mask-image: linear-gradient(to right, transparent, black 20%);
+}
+.bookshop .window-rain::before {
+  --rows: 5;
+  opacity: 0.2;
+}
+.bookshop .window-rain::after {
+  --rows: 4;
+  opacity: 0.32;
+}
+.shop-lamps circle {
+  animation: shop-glow 4.3s ease-in-out infinite alternate;
+}
+.shop-lamps circle:nth-child(even) {
+  animation-delay: -2.8s;
+}
+.shop-lamps circle:nth-child(3n) {
+  animation-delay: -5.2s;
+}
+.awning g {
+  --period: 3.2s;
+  --delay: -1.1s;
+}
+.awning g:nth-child(2) {
+  --period: 2.6s;
+  --delay: -2s;
+}
+.awning g:nth-child(3) {
+  --period: 3.7s;
+  --delay: -0.4s;
+}
+.awning g:nth-child(4) {
+  --period: 2.8s;
+  --delay: -1.6s;
+}
+.awning g:nth-child(5) {
+  --period: 4.1s;
+  --delay: -3.5s;
+}
+.awning path {
+  animation: drip var(--period) ease-in var(--delay) infinite;
+}
+.awning ellipse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: splash var(--period) ease-out var(--delay) infinite;
+}
+.shop-reflections path {
+  animation: ripple 2s linear infinite;
+}
+.shop-reflections path + path {
+  animation-delay: -1s;
+}
+@keyframes shop-glow {
+  from {
+    opacity: 0.18;
+  }
+  to {
+    opacity: 0.85;
+  }
+}
+@keyframes drip {
+  0% {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+  15% {
+    opacity: 0.95;
+    transform: scaleY(0.5);
+  }
+  32% {
+    opacity: 0.85;
+    transform: translateY(298px);
+  }
+  33%,
+  100% {
+    opacity: 0;
+    transform: translateY(310px);
+  }
+}
+@keyframes splash {
+  0%,
+  31% {
+    opacity: 0;
+    transform: scale(0);
+  }
+  33% {
+    opacity: 1;
+    transform: scale(0.2);
+  }
+  58%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}

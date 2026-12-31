@@ -1029,15 +1029,31 @@ body:not([data-hydrated]) :is(.soundtrack, .scenes) {
   padding-block: clamp(130px, 10vw, 210px) 52px;
   background: #041134;
 }
-.banner-art {
+.banner-art,
+.banner-effects {
+  --art-x: 80%;
+  --art-y: 45%;
   position: absolute;
   z-index: -2;
   right: 0;
   top: 0;
   width: 100%;
   height: 100%;
+}
+.banner-art {
   object-fit: cover;
-  object-position: 80% 45%;
+  object-position: var(--art-x) var(--art-y);
+}
+.banner-effects {
+  display: none;
+  pointer-events: none;
+  overflow: hidden;
+  container-type: size;
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .banner-effects {
+    display: block;
+  }
 }
 @media (width > 660px) {
   .page-banner[data-scene="bridge"] .banner-art {
@@ -1153,11 +1169,12 @@ body:not([data-hydrated]) :is(.share-page, .print-resume) {
     min-height: 0;
     text-align: center;
   }
-  .banner-art {
-    width: 100%;
+  .banner-art,
+  .banner-effects {
+    --art-x: 95%;
+    --art-y: 50%;
     height: min(70vw, 360px);
     inset: auto 0 0;
-    object-position: 95% 50%;
     mask-image: linear-gradient(transparent, black 30%);
   }
   .page-banner::before {

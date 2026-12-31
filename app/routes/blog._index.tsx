@@ -1,4 +1,5 @@
 import { ArrowUpRight, Rss } from "lucide-react";
+import BookshopEffects from "~/components/bookshop-effects";
 import PageBanner from "~/components/page-banner";
 import { Link } from "react-router";
 import { getBlogPostSummaries } from "~/content/blog";
@@ -24,7 +25,7 @@ export async function loader() {
 export default function Index({ loaderData }: Route.ComponentProps) {
   return (
     <>
-      <PageBanner scene="bookshop">
+      <PageBanner scene="bookshop" effects={<BookshopEffects />}>
         <h1>Blog</h1>
         <p>
           Things I’m building, breaking, learning, and occasionally
