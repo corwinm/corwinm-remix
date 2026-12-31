@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="688 0 1086 780" preserveAspectRatio="none">
+  <!-- Follow the rounded pane, excluding the cup and seat. -->
+  <linearGradient id="glass" x2="0" y2="1">
+    <stop stop-color="white" stop-opacity="0"/>
+    <stop offset=".22" stop-color="white"/>
+  </linearGradient>
+  <path fill="url(#glass)" d="
+    M1150 0 H1774 V594 H1650 Q1582 594 1563 656 L1526 774
+    L1501 772 L1509 719 L1492 701 L1428 701 L1411 722 L1417 765
+    L779 712 Q696 707 696 615 V210 Q699 112 796 81 Z"/>
+</svg>

@@ -15,7 +15,8 @@ describe("blog article semantics", () => {
     );
 
     expect(shell.match(/<h1\b/g)).toHaveLength(1);
-    expect(shell).toContain("[&>h2]:text-2xl");
+    expect(shell).toContain("<article>");
+    expect(shell).toContain('aria-label="On this page"');
   });
 
   it.each(articleFiles)("uses the shared article shell in %s", (fileName) => {
@@ -35,7 +36,10 @@ describe("blog article semantics", () => {
   });
 
   it("labels the article return link as Blog", () => {
-    const source = readFileSync(new URL("blog.tsx", routeDirectory), "utf8");
+    const source = readFileSync(
+      new URL("blog-article.tsx", componentDirectory),
+      "utf8",
+    );
 
     expect(source).toContain("Back to Blog");
     expect(source).not.toContain("Back to overview");

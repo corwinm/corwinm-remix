@@ -9,6 +9,7 @@ describe("blog content helpers", () => {
   it("creates a summary from normalized frontmatter", () => {
     const post = createBlogPostSummary("./blog.example.mdx", {
       created: "2025-07-28",
+      cardImage: "/cards/example.webp",
       meta: [
         { title: "Example Post" },
         { name: "description", content: "A useful example." },
@@ -22,7 +23,7 @@ describe("blog content helpers", () => {
       displayDate: "July 28, 2025",
       title: "Example Post",
       description: "A useful example.",
-      img: "https://example.com/image.jpg",
+      cardImage: "/cards/example.webp",
     });
   });
 

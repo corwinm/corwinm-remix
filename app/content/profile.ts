@@ -9,7 +9,6 @@ export const publicProfile = {
     url: "https://www.slalom.com/",
   },
   imagePath: "/profile-2025.jpg",
-  displayImagePath: "/profile-2025-448.jpg",
   socialImage: {
     path: "/corwin-marsh-social.jpg",
     width: 1200,

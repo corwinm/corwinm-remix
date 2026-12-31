@@ -3,12 +3,15 @@ import { faGlobe, faMapMarkerAlt } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { type MetaFunction } from "react-router";
 import { ExperienceItem } from "~/components/experience-item";
-import { Button } from "~/components/ui/button";
-import { PrintButton } from "~/components/print-button";
-import ResumeLayout from "~/components/resume-layout";
+import { ArrowDownToLine, Printer } from "lucide-react";
+import PageBanner from "~/components/page-banner";
+import { publicProfile } from "~/content/profile";
+import resumeStyles from "~/resume.css?url";
 import { currentCareerRole, resumeCareerRoles } from "~/content/career";
 import { resumeProjects } from "~/content/projects";
-import { buildMeta, getOriginFromMatches } from "~/lib/seo";
+import { buildMeta, getOriginFromMatches, siteOrigin } from "~/lib/seo";
+
+export const links = () => [{ rel: "stylesheet", href: resumeStyles }];
 
 export const meta: MetaFunction = ({ matches }) => [
   ...buildMeta({
@@ -81,171 +84,171 @@ const education = [
   },
 ];
 
-function MobileResumeDownload() {
-  return (
-    <section className="rounded-2xl border border-slate-200/80 bg-white/80 p-8 text-center shadow-xl backdrop-blur-sm md:hidden print:hidden dark:border-stone-700/80 dark:bg-black/30">
-      <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
-        Resume
-      </h1>
-      <p className="mx-auto mt-4 max-w-sm text-slate-600 dark:text-slate-300">
-        The web resume is formatted for desktop and print. Download the PDF for
-        the best mobile experience.
-      </p>
-      <Button asChild variant="gradient" className="mt-8">
-        <a href="/resume.pdf" download>
-          Download resume PDF
-        </a>
-      </Button>
-    </section>
-  );
-}
-
 export default function Resume() {
   return (
     <>
-      <MobileResumeDownload />
-      <ResumeLayout>
-        <div className="print:shadow-none print:max-w-none print:mx-0 print:my-0 print:h-max">
-          <div className="grid grid-cols-5 gap-8 print:gap-6 print:h-max">
-            <div className="col-span-2 p-4 px-5 print:min-h-[10.2in] print:px-4 print:py-3 bg-[#3476A3] text-slate-200">
-              <div className="print-section">
-                <h2 className="text-2xl font-bold">Corwin Marsh</h2>
-                <p className="text-sm mt-2 print:mt-1">
-                  {currentCareerRole.title}
-                </p>
-                <div className="space-y-2 print:space-y-1 text-xs mt-4 print:mt-3 ml-2">
-                  <p>
-                    <FontAwesomeIcon
-                      icon={faMapMarkerAlt}
-                      size="lg"
-                      className="w-4 pr-1.5"
-                    />{" "}
-                    Greater Seattle Area
-                  </p>
-                  <p>
-                    <FontAwesomeIcon
-                      icon={faLinkedin}
-                      size="lg"
-                      className="w-4 pr-1.5"
-                    />{" "}
-                    linkedin.com/in/corwin-marsh
-                  </p>
-                  <p>
-                    <FontAwesomeIcon
-                      icon={faGithub}
-                      size="lg"
-                      className="w-4 pr-1.5"
-                    />{" "}
-                    github.com/corwinm
-                  </p>
-                  <p>
-                    <FontAwesomeIcon
-                      icon={faGlobe}
-                      size="lg"
-                      className="w-4 pr-1.5"
-                    />{" "}
-                    corwinmarsh.com
-                  </p>
-                </div>
-              </div>
-
-              <div className="print-section mt-4 print:mt-3">
-                <h2 className="text-xl font-bold">Key Skills</h2>
-                <ul className="space-y-1 print:space-y-0.5 text-sm mt-2 print:mt-1.5 pl-5 list-outset list-disc">
-                  {keySkills.map((skill, index) => (
-                    <li
-                      key={index}
-                      className="pl-0.5 text-xs print:leading-tight"
-                    >
-                      {skill}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="print-section mt-2 print:mt-1.5">
-                <h2 className="text-lg font-bold">Technical Skills</h2>
-                <div className="space-y-0.5">
-                  {Object.entries(skillsData).map(([category, skills]) => (
-                    <div key={category} className="flex flex-col">
-                      <h3 className="font-semibold text-sm">{category}: </h3>
-                      <p className="text-[.7rem] inline-block">
-                        {skills.join(", ")}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="print-section mt-2 print:mt-1.5 mb-0">
-                <h2 className="text-lg font-bold">Education</h2>
-                <div className="mt-1">
-                  {education.map((edu, index) => (
-                    <div key={index} className="">
-                      {edu.result && (
-                        <h3 className="font-semibold text-sm print:text-xs mt-1.5 print:mt-1">
-                          {edu.result}
-                        </h3>
-                      )}
-                      <p className="text-[.7rem]">{edu.school}</p>
-                      <p className="text-[.7rem]">{edu.dateRange}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div className="col-span-3 space-y-3 print:space-y-2 print:min-h-full">
-              <div className="print-section mt-5">
-                <h2 className="text-xl font-bold mb-2 print:text-lg">
-                  Professional Summary
-                </h2>
-                <p className="text-gray-700 print:text-black text-xs leading-loose print:leading-[1.35]">
-                  {professionalSummary.trim()}
-                </p>
-              </div>
-
-              <div className="print-section">
-                <h2 className="text-xl font-bold mb-2 print:text-lg">
-                  Professional Experience
-                </h2>
-                <div className="space-y-6 print:space-y-3">
-                  {resumeCareerRoles.map((role) => (
-                    <ExperienceItem
-                      key={role.id}
-                      title={role.title}
-                      company={role.company.name}
-                      duration={role.duration}
-                      location={role.location}
-                      description={role.resume.description}
-                      projects={role.resume.projects}
-                    />
-                  ))}
-                </div>
-              </div>
-
-              <div className="print-section mb-[9px]">
-                <h2 className="text-xl font-bold mb-2 print:text-lg">
-                  Open Source Projects
-                </h2>
-                <div className="space-y-2 print:space-y-1">
-                  {resumeProjects.map((project, index) => (
-                    <div key={index}>
-                      <h3 className="font-semibold text-xs print:text-xs">
-                        {project.name}
-                      </h3>
-                      <p className="text-gray-700 print:text-black text-[.7rem] mt-0.5">
-                        {project.description}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
+      <PageBanner scene="architecture" className="resume-banner">
+        <div className="page-label">Resume</div>
+        <h1>{publicProfile.name}</h1>
+        <p>
+          {currentCareerRole.title} at {currentCareerRole.company.name} ·{" "}
+          {publicProfile.city}, WA
+        </p>
+        <div className="home-actions">
+          <a
+            className="pixel-button"
+            href={publicProfile.links.resume}
+            download
+          >
+            Download resume PDF <ArrowDownToLine aria-hidden size={18} />
+          </a>
+          <button
+            className="pixel-button secondary print-resume"
+            onClick={() => window.print()}
+            type="button"
+          >
+            Print Resume <Printer aria-hidden size={18} />
+          </button>
         </div>
-      </ResumeLayout>
-      <PrintButton />
+      </PageBanner>
+      <div className="resume-grid print:grid print:grid-cols-5 print:gap-6 print:h-max">
+        <div className="resume-content print:col-span-3 print:space-y-2 print:min-h-full">
+          <section className="print:mt-5">
+            <h2 className="print:font-bold print:mb-2 print:text-lg">
+              Professional Summary
+            </h2>
+            <p className="print:text-xs print:leading-[1.35]">
+              {professionalSummary.trim()}
+            </p>
+          </section>
+          <section>
+            <h2 className="print:font-bold print:mb-2 print:text-lg">
+              Professional Experience
+            </h2>
+            <div className="print:space-y-3">
+              {resumeCareerRoles.map((role) => (
+                <ExperienceItem
+                  key={role.id}
+                  title={role.title}
+                  company={role.company.name}
+                  duration={role.duration}
+                  location={role.location}
+                  description={role.resume.description}
+                  projects={role.resume.projects}
+                />
+              ))}
+            </div>
+          </section>
+          <section className="print:mb-[9px]">
+            <h2 className="print:font-bold print:mb-2 print:text-lg">
+              Open Source Projects
+            </h2>
+            <div className="print:space-y-1">
+              {resumeProjects.map((project) => (
+                <div key={project.name}>
+                  <h3 className="font-semibold print:text-xs">
+                    <a href={project.url}>
+                      {project.name}
+                      <span className="hidden print:inline">
+                        {" "}
+                        - {project.url.replace(/^https?:\/\//, "")}
+                      </span>
+                    </a>
+                  </h3>
+                  <p className="print:text-[.7rem] mt-0.5">
+                    {project.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+        <div className="resume-sidebar print:order-first print:col-span-2 print:min-h-[10.2in] print:px-4 print:py-3 print:bg-[#3476A3] print:text-slate-200">
+          <section className="resume-identity">
+            <h2 className="text-2xl font-bold">Corwin Marsh</h2>
+            <p className="text-sm mt-1">{currentCareerRole.title}</p>
+            <div className="space-y-1 text-xs mt-3 ml-2">
+              <p>
+                <FontAwesomeIcon
+                  icon={faMapMarkerAlt}
+                  size="lg"
+                  className="w-4 pr-1.5"
+                />{" "}
+                {publicProfile.location}
+              </p>
+              <p>
+                <FontAwesomeIcon
+                  icon={faLinkedin}
+                  size="lg"
+                  className="w-4 pr-1.5"
+                />{" "}
+                <a href={publicProfile.links.linkedin}>
+                  linkedin.com/in/corwin-marsh
+                </a>
+              </p>
+              <p>
+                <FontAwesomeIcon
+                  icon={faGithub}
+                  size="lg"
+                  className="w-4 pr-1.5"
+                />{" "}
+                <a href={publicProfile.links.github}>github.com/corwinm</a>
+              </p>
+              <p>
+                <FontAwesomeIcon
+                  icon={faGlobe}
+                  size="lg"
+                  className="w-4 pr-1.5"
+                />{" "}
+                <a href={siteOrigin}>corwinmarsh.com</a>
+              </p>
+            </div>
+          </section>
+          <section className="print:mt-3">
+            <h2 className="print:text-xl print:font-bold">Key Skills</h2>
+            <ul className="print:space-y-0.5 print:text-sm print:mt-1.5 print:pl-5 print:list-disc">
+              {keySkills.map((skill) => (
+                <li
+                  key={skill}
+                  className="print:pl-0.5 print:text-xs print:leading-tight"
+                >
+                  {skill}
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section className="print:mt-1.5">
+            <h2 className="print:text-lg print:font-bold">Technical Skills</h2>
+            <div className="print:space-y-0.5">
+              {Object.entries(skillsData).map(([category, skills]) => (
+                <div key={category} className="flex flex-col">
+                  <h3 className="font-semibold print:text-sm">
+                    {category}
+                    <span className="hidden print:inline">:</span>
+                  </h3>
+                  <p className="print:text-[.7rem]">{skills.join(", ")}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+          <section className="print:mt-1.5">
+            <h2 className="print:text-lg print:font-bold">Education</h2>
+            <div className="print:mt-1">
+              {education.map((edu) => (
+                <div key={edu.school}>
+                  {edu.result && (
+                    <h3 className="font-semibold print:text-xs print:mt-1">
+                      {edu.result}
+                    </h3>
+                  )}
+                  <p className="print:text-[.7rem]">{edu.school}</p>
+                  <p className="print:text-[.7rem]">{edu.dateRange}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+      </div>
     </>
   );
 }

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="1086 78 664 412" preserveAspectRatio="none">
+  <!-- Glass in office.webp, traced around the screen, sitter and lamp. -->
+  <path fill="white" d="
+    M1089 120 L1745 82 V487
+    L1517 484 L1525 436 Q1526 431 1519 430 L1404 426 Q1397 425 1396 432 L1385 481
+    H1357 L1340 461 L1318 449 L1324 425 L1322 394 L1343 365 L1326 336
+    L1297 329 L1260 332 L1226 357 L1233 390 L1239 419
+    L1212 426 L1202 446 L1185 458 L1177 478 H1089
+    V356 L1219 343 L1216 325 L1089 338 Z"/>
+</svg>

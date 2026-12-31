@@ -14,6 +14,7 @@ export interface FeaturedProject {
 }
 
 export interface ResumeProject {
+  url: string;
   name: string;
   description: string;
   technologies: string[];
@@ -24,7 +25,7 @@ export const featuredProjects: FeaturedProject[] = [
     title: "oil.code",
     category: "VS Code extension",
     description:
-      "A VS Code extension inspired by oil.nvim that lets you edit your filesystem like a normal file so common file operations feel fast and keyboard friendly.",
+      "Edit a directory like a text file in VS Code. Rename a file by typing over its name, or move it by changing its path.",
     highlights: [
       "Built for developers who want an oil.nvim-style workflow without leaving VS Code.",
       "Supports create, move, rename, delete, preview, and directory navigation directly from the editor.",
@@ -46,7 +47,7 @@ export const featuredProjects: FeaturedProject[] = [
     title: "Arashi",
     category: "CLI developer tool",
     description:
-      "A Git worktree manager for meta-repositories that helps keep related repos aligned while working across a shared feature branch and workspace.",
+      "Create a Git worktree across several repositories at once. Arashi keeps related repos on the same feature branch.",
     highlights: [
       "Designed for multi-repo development and spec-driven workflows.",
       "Includes commands for creating, switching, syncing, and setting up coordinated worktrees.",
@@ -76,7 +77,7 @@ export const featuredProjects: FeaturedProject[] = [
     title: "coding-agents-tmux",
     category: "tmux integration",
     description:
-      "A tmux plugin and CLI for tracking, monitoring, and jumping between terminal coding-agent sessions, with support for busy, idle, and waiting states.",
+      "See which coding agents are busy, idle, or waiting for input, then jump straight to their tmux sessions.",
     highlights: [
       "Makes it easier to manage multiple agent sessions from a single tmux workflow.",
       "Supports pi, opencode, and codex session discovery, switching, popups, and status summaries.",
@@ -93,7 +94,7 @@ export const featuredProjects: FeaturedProject[] = [
     title: "pi-extensions",
     category: "pi ecosystem",
     description:
-      "A collection of installable pi extensions that explores small but useful workflow improvements for the pi coding agent experience.",
+      "Give the pi coding agent a few extra tricks, from interactive code reviews to Vim-style quit commands.",
     highlights: [
       "Includes packages for asking user questions, copying code blocks, interactive review, and Vim-style quit commands.",
       "A place for experimenting with pragmatic extensions that make pi more ergonomic day to day.",
@@ -120,7 +121,8 @@ export const resumeProjects: ResumeProject[] = featuredProjects.map(
       "";
 
     return {
-      name: `${project.title} - ${projectUrl.replace(/^https?:\/\//, "")}`,
+      name: project.title,
+      url: projectUrl,
       description: project.highlights[0] ?? project.description,
       technologies: project.technologies,
     };

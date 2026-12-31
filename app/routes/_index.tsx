@@ -31,8 +31,8 @@ const IndexPage = () => {
         }}
       />
       <Hero />
-      <AboutSection />
       <ProjectsSection />
+      <AboutSection />
       <ExperienceSection />
       <ContactSection />
     </>

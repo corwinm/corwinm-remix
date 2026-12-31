@@ -189,6 +189,12 @@ importers:
 
   .:
     dependencies:
+      '@fontsource-variable/geist':
+        specifier: ^6.0.1
+        version: 6.0.1
+      '@fontsource/jersey-10':
+        specifier: ^6.0.0
+        version: 6.0.0
       '@fortawesome/fontawesome-svg-core':
         specifier: ^7.3.1
         version: 7.3.1
@@ -381,6 +387,12 @@ packages:
     resolution: {integrity: sha512-EK/WBon95scwEghvd6cBn9zSqWN2LA5okCvCl7XiFSS+8FRvSGCMqVB42ia+7MetPeytK06857O1cmCfETVoLA==}
     peerDependencies:
       oxfmt: '>=0.45.0 <1'
+
+  '@fontsource-variable/geist@6.0.1':
+    resolution: {integrity: sha512-4/ativG71vj54y7bqfHT6PvSzTmKAIQSg8h9ESi0PeSIdCzwrlrcGW/H9P3yE9UkJ3V1ef6U5XSqrZyKzYzgYw==}
+
+  '@fontsource/jersey-10@6.0.0':
+    resolution: {integrity: sha512-sIXYDsjuZK6TGO6BvnAWdwU9l7CoE0okADkQ0mgxzFgHRXO8IACy0HJ3bcDGmRER0E0G+iLSTjoW1YbHJVQbBQ==}
 
   '@fortawesome/fontawesome-common-types@7.3.1':
     resolution: {integrity: sha512-k0C0sdHmZtAo6dRDtd1Z/qcpyHbL0CKsjV8seMY/21xGhY5Wsv0XRmiI/xEEH4y2c9b1+jvgNs/3EqhV27yUEA==}
@@ -2981,6 +2993,10 @@ snapshots:
       '@total-typescript/ts-reset': 0.6.1
       oxfmt: 0.84.0
       tslib: 2.9.1
+
+  '@fontsource-variable/geist@6.0.1': {}
+
+  '@fontsource/jersey-10@6.0.0': {}
 
   '@fortawesome/fontawesome-common-types@7.3.1': {}
 

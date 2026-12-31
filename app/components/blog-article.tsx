@@ -1,4 +1,7 @@
-import { type ReactNode } from "react";
+import { Children, isValidElement, type ReactNode } from "react";
+import { Link } from "react-router";
+import { ArrowLeft } from "lucide-react";
+import PageBanner, { type ArticleScene } from "./page-banner";
 import {
   formatDisplayDate,
   type BlogArticleImage,
@@ -16,8 +19,10 @@ type BuildBlogArticleMetaOptions = {
 
 type BlogArticleProps = {
   slug: string;
+  scene: ArticleScene;
   frontmatter: BlogArticleFrontmatter;
   showDescription?: boolean;
+  showCover?: boolean;
   children: ReactNode;
 };
 
@@ -53,51 +58,62 @@ export function buildBlogArticleMeta({
 
 export function BlogArticle({
   slug,
+  scene,
   frontmatter,
   showDescription = false,
+  showCover = true,
   children,
 }: BlogArticleProps) {
   const title = getMetaTitle(frontmatter);
   const description = getMetaContent(frontmatter, "description");
   const { image } = frontmatter;
 
+  // MDX section headings already contain self-links. Reuse them so the
+  // outline and the article always agree, including without JavaScript.
+  const sections = Children.map(children, (child) =>
+    isValidElement<{ children: ReactNode; id?: string }>(child) &&
+    child.type === "h2" &&
+    child.props.id ? (
+      <li>{child.props.children}</li>
+    ) : null,
+  );
+
   return (
-    <>
-      <header className="py-12">
-        <h1
-          className="leading-relaxed text-3xl"
-          style={{ viewTransitionName: `blog-title-${slug}` }}
-        >
-          {title}
-        </h1>
-        {showDescription && description && (
-          <p className="mt-4 max-w-2xl text-xl leading-relaxed text-gray-700 dark:text-gray-200">
-            {description}
-          </p>
+    <article>
+      <PageBanner scene={scene} className="article-banner">
+        <div className="page-label">
+          <Link to="/blog" viewTransition>
+            <ArrowLeft aria-hidden size={16} /> Back to Blog
+          </Link>
+          {frontmatter.created && (
+            <time dateTime={frontmatter.created}>
+              {formatDisplayDate(frontmatter.created)}
+            </time>
+          )}
+        </div>
+        <h1 style={{ viewTransitionName: `blog-title-${slug}` }}>{title}</h1>
+        {showDescription && description && <p>{description}</p>}
+      </PageBanner>
+      <div className="reading-layout site-width">
+        <div className="prose">
+          {showCover && (
+            <img
+              src={image.src}
+              alt={image.alt}
+              title={image.title}
+              width={image.width}
+              height={image.height}
+            />
+          )}
+          {children}
+        </div>
+        {sections && sections.length > 0 && (
+          <nav aria-label="On this page" className="article-outline">
+            <p>On this page</p>
+            <ol>{sections}</ol>
+          </nav>
         )}
-        {frontmatter.created && (
-          <time
-            dateTime={frontmatter.created}
-            className="leading-normal text-gray-600 dark:text-gray-300"
-          >
-            {formatDisplayDate(frontmatter.created)}
-          </time>
-        )}
-      </header>
-
-      <img
-        src={image.src}
-        alt={image.alt}
-        title={image.title}
-        width={image.width}
-        height={image.height}
-        className="h-auto max-w-full"
-        style={{ viewTransitionName: `blog-image-${slug}` }}
-      />
-
-      <div className="max-w-3xl *:my-8 [&>p]:text-lg [&>p]:leading-relaxed [&>p>a]:text-blue-500 [&>h2]:text-2xl [&>h4]:text-xl [&>blockquote]:border-l-4 [&>blockquote]:border-blue-500 [&>blockquote]:pl-4 [&>blockquote]:text-gray-600 dark:[&>blockquote]:text-gray-300 [&>ul]:list-disc [&>ul]:pl-6 [&>ul]:text-lg [&>ul]:leading-relaxed [&>pre]:max-w-full [&>pre]:overflow-x-auto [&>pre]:overflow-y-hidden [&>pre]:rounded-lg [&>pre]:border [&>pre]:border-gray-800 [&>pre]:bg-gray-950 [&>pre]:p-4 [&>pre]:font-mono [&>pre]:text-sm [&>pre]:leading-relaxed [&>pre]:text-gray-100 [&>pre]:shadow-lg [&>pre>code]:block [&>pre>code]:w-max [&>pre>code]:whitespace-pre [&>img]:h-auto [&>img]:max-w-full">
-        {children}
       </div>
-    </>
+    </article>
   );
 }

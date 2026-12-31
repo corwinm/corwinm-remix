@@ -8,6 +8,7 @@ meta:
 headers:
   Cache-Control: s-maxage=2592000, stale-while-revalidate=86400, stale-if-error=604800
 created: 2025-07-28
+cardImage: /cards/files.webp
 image:
   src: /blog-oil-code-thanos.jpg
   alt: "Thanos Meme: Me: looking for a VSCode extension like oil.nvim and finding nothing. 'fine.' 'I'll do it myself.'"
@@ -27,7 +28,7 @@ export const meta = ({ location, matches }) =>
   });
 export const headers = frontmatter.headers;
 
-<BlogArticle slug="oil-code" frontmatter={frontmatter}>
+<BlogArticle slug="oil-code" scene="workbench" frontmatter={frontmatter}>
 
 <h2 id="what">
   <a href="#what">What is oil.code?</a>

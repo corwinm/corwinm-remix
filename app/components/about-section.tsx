@@ -1,46 +1,29 @@
-import { MapPin, Briefcase } from "lucide-react";
 import { publicProfile } from "~/content/profile";
 import LinkHeader from "./link-header";
-import { ProfileLink } from "./profile-link";
-import ProfileSection from "./profile-section";
+import { ProfileLink, ProfileRouterLink } from "./profile-link";
 
 export default function AboutSection() {
   return (
-    <ProfileSection>
-      <LinkHeader id="about">A little about me:</LinkHeader>
-      <div className="mt-16">
-        <div className="max-w-3xl mx-auto text-center">
-          <p className="mb-2 text-2xl">
-            Hi, I’m{" "}
-            <span className="text-indigo-400 font-semibold">
-              {publicProfile.firstName}
-            </span>
-            .
-          </p>
-          <p className="my-2 text-lg">
-            I work at{" "}
-            <ProfileLink href={publicProfile.employer.url}>
-              {publicProfile.employer.name}
-            </ProfileLink>{" "}
-            in {publicProfile.city} as a {publicProfile.jobTitle}.
-          </p>
-          <p className="mx-auto mt-4 max-w-2xl text-lg text-slate-600 dark:text-slate-300">
-            I focus on developer experience, frontend platforms, people
-            leadership, and AI-assisted engineering workflows that help teams
-            ship maintainable software without losing control of the work.
-          </p>
-          <div className="flex items-center justify-center gap-4 my-3 text-sm text-gray-600 dark:text-gray-400">
-            <div className="flex items-center gap-1">
-              <MapPin className="w-4 h-4" />
-              <span>{publicProfile.location}</span>
-            </div>
-            <div className="flex items-center gap-1">
-              <Briefcase className="w-4 h-4" />
-              <span>Since 2014</span>
-            </div>
-          </div>
-        </div>
+    <section className="home-section">
+      <LinkHeader id="about">About me</LinkHeader>
+      <div className="home-about">
+        <p>
+          Hi, I’m {publicProfile.firstName}. I’ve worked in software since 2014.
+          Today I’m a {publicProfile.jobTitle} at{" "}
+          <ProfileLink href={publicProfile.employer.url}>
+            {publicProfile.employer.name}
+          </ProfileLink>
+          . I design frontend platforms, lead engineering teams, and coach
+          developers on working with AI agents.
+        </p>
+        <p>
+          I built{" "}
+          <ProfileRouterLink href="/blog/arashi">Arashi</ProfileRouterLink> with
+          Arashi. The CLI, docs, skills, and VS Code extension each live in
+          their own Git repository. I wanted one command to start work on a
+          feature across all four.
+        </p>
       </div>
-    </ProfileSection>
+    </section>
   );
 }
